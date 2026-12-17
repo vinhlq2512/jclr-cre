@@ -1,0 +1,22 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+*.pyc
+.DS_Store
+
+# Restricted licensed TACRED dataset (place locally; never commit to public repo)
+datasets/data_with_marker_tacred.json
+
+# Model checkpoints and large binaries
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.ckpt
+*.onnx
+
+# Jupyter & coverage
+.ipynb_checkpoints/
+.coverage
+htmlcov/

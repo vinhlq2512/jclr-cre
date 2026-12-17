@@ -1,0 +1,10 @@
+{
+  "wall_time_sec": 1418.0707079930003,
+  "device": "cuda",
+  "torch_version": "2.14.1+cu130",
+  "cuda_available": true,
+  "peak_allocated_bytes": 1751203328,
+  "peak_reserved_bytes": 4236247040,
+  "dataset_fingerprint": "4e06fb5f6cb685f340773eec0df0536f719539870768206241cb9e16d1ade5d4",
+  "task_order_fingerprint": "6009d48ac5498d29e7ef90f90b3e52b6f831d2bae7666959ff1f73f1f4d03489"
+}

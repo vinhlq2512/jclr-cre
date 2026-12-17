@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jclr-cre"
+version = "0.1.0"
+description = "Joint Conditional Latent Replay and Balanced Relation-Level Routing for Rehearsal-Free Continual Relation Extraction"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "pyyaml>=6.0",
+    "torch>=2.1",
+    "transformers>=4.36",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4",
+]
