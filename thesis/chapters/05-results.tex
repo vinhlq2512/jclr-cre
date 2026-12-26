@@ -1,0 +1,122 @@
+\chapter{\HUSTtext{Results and discussion}{Kết quả và thảo luận}}
+\label{ch:results}
+
+\section{Kết quả chính trên 5 hạt giống đánh giá độc lập}
+Bảng~\ref{tab:main_5seed} trình bày kết quả đánh giá 10 tác vụ trên 5 hạt giống độc lập \texttt{[2121, 2221, 2321, 2421, 2521]} của hai biến thể chủ lực \texttt{JCLR-C2} (tái hiện biên độc lập) và \texttt{JCLR-C4} (tái hiện đồng thời có điều kiện) ở cấu hình \texttt{IDQ1536} ($p_q = 1536, p_z = 256$), đặt cạnh số liệu công bố tham chiếu của WAVE-CRE~\cite{le2025wave} và WAVE++~\cite{dao2026wavepp}. Diễn biến độ chính xác theo từng tác vụ từ $T_1$ đến $T_{10}$ của hai biến thể trên cả hai bộ dữ liệu được minh họa tại Hình~\ref{fig:learning_curves}.
+
+\begin{table}[htbp]
+\centering
+\caption[Kết quả 10 tác vụ trên 5 hạt giống đánh giá độc lập (FewRel và TACRED)]{Kết quả 10 tác vụ trên 5 hạt giống đánh giá độc lập (\texttt{[2121..2521]}, trung bình $\pm$ độ lệch chuẩn mẫu, $M_{\text{raw}}=0$, BERT và ký hiệu thực thể đóng băng $100\%$). Số liệu WAVE-CRE và WAVE++ được tách riêng từ công bố gốc để tham khảo.}
+\label{tab:main_5seed}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llccccccc@{}}
+\toprule
+Tập dữ liệu & Biến thể / Phương pháp & T10 Clean (\%) & T10 Raw (\%) & AIA (\%) & Fgt@10 (\%) & Route@10 (\%) & Oracle@10 (\%) & InfoMem (MiB) \\
+\midrule
+\multirow{5}{*}{FewRel ($10\times 8$)}
+  & \texttt{JCLR-C2} (\texttt{indep}, $1536/256$) & $84.40 \pm 0.15$ & $84.39 \pm 0.14$ & $\mathbf{90.39 \pm 0.72}$ & $7.71 \pm 0.27$ & $85.78 \pm 0.33$ & $\mathbf{96.77 \pm 0.47}$ & $\mathbf{370.8}$ \\
+  & \texttt{JCLR-C4} (\texttt{paired}, $1536/256$) & $\mathbf{84.44 \pm 0.08}$ & $\mathbf{84.44 \pm 0.08}$ & $90.35 \pm 0.74$ & $\mathbf{7.71 \pm 0.20}$ & $\mathbf{85.90 \pm 0.29}$ & $96.73 \pm 0.45$ & $490.8$ \\
+  & Ghép cặp $\Delta$ (\texttt{C4 $-$ C2}) & $+0.05 \pm 0.15$ ($p{=}0.52$) & $+0.04 \pm 0.14$ & $-0.04 \pm 0.03$ & $-0.00 \pm 0.19$ & $+0.12 \pm 0.12$ & $-0.04 \pm 0.13$ & $+120.0$ \\
+\cmidrule(lr){2-9}
+  & WAVE-CRE~\cite{le2025wave} (công bố gốc)$^\dagger$ & — & ${\sim}78.7$ & — & — & — & — & — \\
+  & WAVE++~\cite{dao2026wavepp} (công bố gốc)$^\dagger$ & — & ${\sim}82.5$ & — & — & — & — & — \\
+\midrule
+\multirow{3}{*}{TACRED ($10\times 4$)}
+  & \texttt{JCLR-C2} (\texttt{indep}, $1536/256$) & $75.87 \pm 0.69$ & $75.90 \pm 0.67$ & $85.13 \pm 1.04$ & $10.28 \pm 0.62$ & $\mathbf{77.91 \pm 0.54}$ & $95.57 \pm 1.32$ & $\mathbf{185.4}$ \\
+  & \texttt{JCLR-C4} (\texttt{paired}, $1536/256$) & $\mathbf{75.98 \pm 0.40}$ & $\mathbf{76.00 \pm 0.39}$ & $\mathbf{85.20 \pm 1.16}$ & $\mathbf{10.15 \pm 0.51}$ & $77.86 \pm 0.48$ & $\mathbf{95.95 \pm 1.11}$ & $245.4$ \\
+  & Ghép cặp $\Delta$ (\texttt{C4 $-$ C2}) & $+0.10 \pm 0.65$ ($p{=}0.74$) & $+0.10 \pm 0.65$ & $+0.06 \pm 0.28$ & $-0.13 \pm 0.38$ & $-0.05 \pm 0.36$ & $+0.38 \pm 0.55$ & $+60.0$ \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{0.25em}
+{\footnotesize\raggedright $^\dagger$ WAVE-CRE và WAVE++ mở khóa cập nhật embedding cho ký hiệu thực thể và được trích dẫn từ công bố gốc; các biến thể đối chứng 5 hạt giống bổ sung (\texttt{C0}, \texttt{C1}, \texttt{C7}, \texttt{C8}, \texttt{ORTH768}) và tái lập baseline ngoài cùng phân hoạch trên TACRED là hạng mục mở rộng đã chuẩn bị cấu hình sẵn.\par}
+\end{table}
+
+Trên bộ dữ liệu FewRel ($10 \times 8$), \texttt{JCLR-C4} đạt độ chính xác cuối \texttt{T10 Clean} là $84.44\% \pm 0.08\%$ (khoảng tin cậy $95\%$ là $[84.34\%, 84.54\%]$, nhỏ nhất $84.33\%$ trên toàn bộ 5 hạt giống), trong khi \texttt{JCLR-C2} đạt $84.40\% \pm 0.15\%$ (khoảng tin cậy $95\%$ là $[84.20\%, 84.59\%]$, nhỏ nhất $84.18\%$). Cả hai biến thể đều đạt độ chính xác tích lũy $\text{AIA} > 90.35\%$, độ quên trung bình thấp ở mức $7.71\%$, chất lượng hiệu chuẩn cao ($\text{NLL} = 0.885$--$0.886$, $\text{ECE} = 0.048$--$0.051$) và độ chính xác gần như bất biến giữa ba mặt nạ kiểm tra (\texttt{T10 Clean}, \texttt{T10 Raw} và \texttt{EP-Clean} chênh lệch không quá $0.01\%$). Xét đối sánh tham chiếu trên \texttt{T10 Raw}, cả \texttt{C2} và \texttt{C4} đều vượt mốc công bố của WAVE-CRE (${\sim}78.7\%$) khoảng $+5.7$ điểm phần trăm và vượt mốc công bố của WAVE++ (${\sim}82.5\%$) khoảng $+1.9$ điểm phần trăm trên mọi hạt giống đánh giá, mặc dù toàn bộ tham số BERT và embedding ký hiệu thực thể đều bị đóng băng tuyệt đối. Kiểm định $t$-test ghép cặp giữa \texttt{C4} và \texttt{C2} cho chênh lệch $\Delta = +0.046\% \pm 0.147\%$ (khoảng tin cậy $95\%$ là $[-0.137\%, +0.229\%]$, $t(4) = 0.704$, $p = 0.5202$, Cohen's $d_z = 0.315$), khẳng định không có sự khác biệt có ý nghĩa thống kê giữa hai chế độ lấy mẫu.
+
+Trên bộ dữ liệu TACRED ($10 \times 4$), \texttt{JCLR-C4} đạt \texttt{T10 Clean} $75.98\% \pm 0.40\%$ (khoảng tin cậy $95\%$ là $[75.49\%, 76.47\%]$) và \texttt{JCLR-C2} đạt $75.87\% \pm 0.69\%$ (khoảng tin cậy $95\%$ là $[75.02\%, 76.73\%]$), với $\text{AIA}$ tương ứng là $85.20\% \pm 1.16\%$ và $85.13\% \pm 1.04\%$, cùng độ chính xác Oracle rất cao ($95.57\%$--$95.95\%$). Trên mặt nạ loại trùng cặp thực thể (\texttt{EP-Clean}), hiệu năng chỉ giảm nhẹ $0.16\%$--$0.19\%$ ($75.68\%$ với \texttt{C2}; $75.82\%$ với \texttt{C4}), chứng tỏ kết quả không phụ thuộc vào hiện tượng trùng lặp cặp thực thể. Tương tự FewRel, kiểm định ghép cặp \texttt{C4 $-$ C2} trên TACRED cho $\Delta = +0.103\% \pm 0.650\%$ (khoảng tin cậy $95\%$ là $[-0.704\%, +0.911\%]$, $t(4) = 0.355$, $p = 0.7405$, $d_z = 0.159$), một lần nữa xác nhận chênh lệch không có ý nghĩa thống kê trong khi \texttt{C2} giảm $24.5\%$ dung lượng bộ nhớ thống kê ($185.4$ so với $245.4$~MiB trên TACRED và $370.8$ so với $490.8$~MiB trên FewRel).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{learning_curves_5seed.pdf}
+\caption[Đường cong độ chính xác qua 10 tác vụ trên 5 hạt giống]{Đường cong độ chính xác trung bình ($\pm 1$ độ lệch chuẩn) qua 10 tác vụ trên 5 hạt giống độc lập đối với (a) FewRel và (b) TACRED. Đường \texttt{Oracle@t} giữ ổn định trên $95\%$ suốt toàn bộ chuỗi, trong khi đường \texttt{Macro@t} của \texttt{JCLR-C2} và \texttt{JCLR-C4} bám sát đường \texttt{Route@t} và gần như trùng khít nhau.}
+\label{fig:learning_curves}
+\end{figure}
+
+\section{Tiến triển kiến trúc và phân tích cắt bỏ thành phần}
+Nhằm làm rõ nguồn gốc mức tăng hiệu năng và trả lời \textbf{RQ2}, Bảng~\ref{tab:progression}, Hình~\ref{fig:progression} và Bảng~\ref{tab:component_isolation} tổng hợp tiến trình thực nghiệm có kiểm soát trên hạt giống phát triển \texttt{2021}. Ở cấu hình ban đầu dùng phép chiếu $256/256$ không cân bằng lớp tại Giai đoạn~4, biến thể không tái hiện \texttt{C0} sụp đổ xuống $9.82\%$ (\texttt{Fgt@10} $= 96.60\%$). Khi kích hoạt tái hiện thống kê không cân bằng (\texttt{C7}, \texttt{C2}, \texttt{C4}), bộ phân lớp có prompt khôi phục gần như toàn bộ khả năng phân biệt 80 quan hệ (\texttt{Oracle@10} $= 94.69\%$--$96.04\%$), nhưng độ chính xác định tuyến chỉ đạt $39.29\%$--$39.38\%$, kéo hiệu năng tổng thể xuống $41.12\%$--$43.83\%$ (khoảng cách Oracle lên đến $52.22\%$ ở \texttt{C4}).
+
+\begin{table}[htbp]
+\centering
+\caption[Tiến triển kiến trúc trên FewRel 10 tác vụ (hạt giống phát triển 2021)]{Tiến triển kiến trúc trên FewRel 10 tác vụ đầy đủ (hạt giống phát triển \texttt{2021}, \texttt{clean\_marked\_test}). Khắc phục cân bằng lớp 1:1, sức chứa bộ định tuyến và điều chuẩn nâng T10 Clean từ $43.83\%$ lên $84.53\%$.}
+\label{tab:progression}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llccccccr@{}}
+\toprule
+Cấu hình & $p_q / p_z$ & T10 (\%) & AIA (\%) & Fgt@10 (\%) & Route@10 (\%) & Oracle@10 (\%) & NLL / ECE & InfoMem (MiB) \\
+\midrule
+\texttt{ORTH256\_REL\_C0} (không tái hiện) & $256 / 256$ & $9.82$ & $28.44$ & $96.60$ & $10.00$ & $9.82$ & $14.77 / 0.715$ & $0.0$ \\
+\texttt{ORTH256\_REL\_C7} (chéo, mất cân bằng) & $256 / 256$ & $41.12$ & $68.84$ & $61.01$ & $39.29$ & $94.69$ & $3.05 / 0.432$ & $0.3$ \\
+\texttt{ORTH256\_REL\_C2} (biên, mất cân bằng) & $256 / 256$ & $42.47$ & $70.09$ & $59.53$ & $39.32$ & $95.77$ & $2.74 / 0.393$ & $20.2$ \\
+\texttt{ORTH256\_REL\_T3\_C4} (ghép cặp, mất cân bằng) & $256 / 256$ & $43.83$ & $70.96$ & $58.06$ & $39.38$ & $96.04$ & $2.45 / 0.359$ & $40.2$ \\
+\midrule
+\texttt{FIX\_ORTH768\_RIDGE\_C8\_T10} (Ridge đóng) & $768 / 256$ & $76.78$ & $86.07$ & $8.94$ & $79.01$ & $95.46$ & $3.80 / 0.742$ & $160.5$ \\
+\texttt{FIX\_ORTH768\_MLP512\_C2\_T10} (+Bal+MLP) & $768 / 256$ & $82.04$ & $88.60$ & $9.89$ & $83.63$ & $96.19$ & $1.08 / 0.113$ & $100.5$ \\
+\texttt{FIX\_ORTH768\_MLP512\_C4\_T10} (+Bal+MLP) & $768 / 256$ & $82.23$ & $88.96$ & $10.06$ & $83.94$ & $96.20$ & $1.07 / 0.117$ & $160.5$ \\
+\texttt{OPT\_ORTH768\_DROP03\_C4\_T10} (+Reg) & $768 / 256$ & $83.78$ & $89.95$ & $8.15$ & $85.59$ & $\mathbf{96.56}$ & $0.92 / 0.052$ & $160.5$ \\
+\midrule
+\texttt{OPT\_IDQ1536\_DROP03\_C2\_T10} (Full-$q$ + Reg) & $1536 / 256$ & $84.52$ & $90.38$ & $\mathbf{7.61}$ & $86.35$ & $96.25$ & $0.87 / \mathbf{0.045}$ & $370.8$ \\
+\texttt{OPT\_IDQ1536\_DROP03\_C4\_T10} (Full-$q$ + Reg) & $1536 / 256$ & $\mathbf{84.53}$ & $\mathbf{90.40}$ & $\mathbf{7.61}$ & $\mathbf{86.36}$ & $96.27$ & $\mathbf{0.86} / 0.046$ & $490.8$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{progression_fewrel.pdf}
+\caption[Chẩn đoán điểm nghẽn định tuyến qua các mốc kiến trúc trên FewRel]{So sánh \texttt{T10 Clean}, \texttt{Route@10} và \texttt{Oracle@10} qua 6 mốc thiết kế trên FewRel 10 tác vụ (hạt giống phát triển \texttt{2021}). Độ chính xác \texttt{Oracle@10} duy trì trên $95\%$ ở mọi cấu hình tái hiện, cho thấy toàn bộ bước nhảy $+40.7\%$ đến từ việc nâng chất lượng định tuyến.}
+\label{fig:progression}
+\end{figure}
+
+Phân tích tách biệt từng thành phần tại Bảng~\ref{tab:component_isolation} định lượng đóng góp của từng quyết định thiết kế. Ở chẩn đoán ban đầu $T_1/T_2$, thay thế phép chiếu \texttt{T1-PCA} bằng phép chiếu trực giao ngẫu nhiên giảm một nửa độ quên ($24.91\% \rightarrow 12.59\%$), còn chuyển từ định tuyến mức tác vụ sang định tuyến mức quan hệ LogSumExp nâng độ chính xác thêm $+2.64\%$ ($86.74\% \rightarrow 89.38\%$). Trên chuỗi trung hạn $T_1..T_5$, riêng việc cân bằng lớp $1:1$ kết hợp hệ số tỉ lệ cosine $20$ và tái khởi tạo bộ định tuyến đem lại mức tăng lớn nhất $+12.25\%$ ($73.24\% \rightarrow 85.49\%$); bổ sung thân phi tuyến \texttt{MLP512} tiếp tục tăng $+3.45\%$ ($88.94\%$, hạ $\text{CE}_q$ từ $0.365$ xuống $0.019$); và mở rộng chiều truy vấn $p_q$ từ $256$ lên $768$ nâng độ chính xác tại $T_5$ lên $90.18\%$. Trên toàn bộ 10 tác vụ, bổ sung bộ điều chuẩn (\texttt{dropout=0.3}, lịch cosine, làm mịn nhãn $0.05$) nâng \texttt{ORTH768} từ $82.23\%$ lên $83.78\%$ ($+1.55\%$) đồng thời giảm một nửa sai số hiệu chuẩn ECE ($0.117 \rightarrow 0.052$) mà không tốn thêm bộ nhớ, trước khi giữ nguyên toàn bộ chiều truy vấn \texttt{IDQ1536} đạt đỉnh $84.53\%$ (\texttt{C4}) và $84.52\%$ (\texttt{C2}). Đáng chú ý, đối chứng hồi quy Ridge dạng đóng \texttt{C8} cũng đạt $76.78\%$ với độ quên thấp ($8.94\%$), nhưng kém hơn cấu hình MLP cosine điều chuẩn $7.0$--$7.75\%$ và có độ hiệu chuẩn kém ($\text{ECE} = 0.742$) do mục tiêu bình phương tuyến tính nén biên độ logit.
+
+\begin{table}[htbp]
+\centering
+\caption[Phân rã đóng góp riêng lẻ của từng thành phần kiến trúc]{Phân rã đóng góp riêng lẻ của từng thành phần kiến trúc qua các giai đoạn chẩn đoán trên hạt giống phát triển \texttt{2021}.}
+\label{tab:component_isolation}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrl@{}}
+\toprule
+Giai đoạn & Thay đổi thành phần & Trước & Sau & Chênh lệch & Cơ chế tác động \\
+\midrule
+\texttt{I02b} ($T_1/T_2$) & \texttt{T1-PCA 128} $\rightarrow$ \texttt{ORTH 128} (\texttt{C4}) & Fgt $24.91\%$ & Fgt $12.59\%$ & $-12.32\%$ Fgt & Loại bỏ thiên lệch không gian về $T_1$ \\
+\texttt{I02c} ($T_1/T_2$) & Định tuyến tác vụ $\rightarrow$ \texttt{Rel LogSumExp} (\texttt{C2}) & $86.74\%$ & $89.38\%$ & $+2.64\%$ & Nắm bắt đa cụm quan hệ nội tác vụ \\
+\texttt{Phase 2b} ($T_1..T_5$) & Mất cân bằng $\rightarrow$ Cân bằng 1:1 + \texttt{scale=20} & $73.24\%$ & $85.49\%$ & $+12.25\%$ & Xóa thiên lệch $4.2\times$ về tác vụ hiện tại \\
+\texttt{Phase 2b} ($T_1..T_5$) & Tuyến tính $\rightarrow$ Thân \texttt{MLP512} ($256/256$) & $85.49\%$ & $88.94\%$ & $+3.45\%$ & Hạ $\text{CE}_q$ từ $0.365 \rightarrow 0.019$ \\
+\texttt{Phase 2b} ($T_1..T_5$) & Mở rộng $p_q: 256 \rightarrow 768$ ($50\%$ $\text{EVR}_q$) & $88.94\%$ & $90.18\%$ & $+1.24\%$ & Nâng \texttt{Route@5} lên $91.73\%$ \\
+\texttt{Phase 2d} ($T_1..T_{10}$) & + \texttt{Dropout 0.3} + \texttt{Cosine LR} + \texttt{LS 0.05} & $82.23\%$ & $83.78\%$ & $+1.55\%$ & Giảm một nửa ECE ($0.117 \rightarrow 0.052$) \\
+\texttt{Phase 3b} (TACRED) & Tăng \texttt{epochs\_prompt} $10 \rightarrow 25$ (\texttt{C2}) & $77.66\%$ & $77.98\%$ & $+0.32\%$ & Nâng \texttt{Oracle@10} ($94.04\% \rightarrow 94.75\%$) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Thảo luận cơ chế, đánh đổi bộ nhớ và giới hạn}
+
+\subsection{Lý giải hiện tượng hội tụ giữa tái hiện đồng thời (\texttt{C4}) và biên độc lập (\texttt{C2})}
+Kết quả thực nghiệm ghi nhận hai quan sát có vẻ trái ngược nhưng nhất quán chặt chẽ về mặt toán học. Một mặt, tương quan thống kê giữa không gian truy vấn $q$ và không gian có prompt $z$ thực sự tồn tại rất mạnh ngoài mẫu: trên tập kiểm định hiện tại ở giai đoạn chẩn đoán \texttt{I02}, bộ dự đoán hồi quy điều kiện phần bù Schur $\hat{b} = \mu_b + B(a - \mu_a)$ cắt giảm sai số bình phương trung bình (MSE) tới $-71.7\%$ tại $T_1$ ($0.003093 \rightarrow 0.000875$) và $-51.6\%$ tại $T_2$ ($0.001511 \rightarrow 0.000732$) so với ước lượng trung bình $\mu_b$. Mặt khác, ở đầu ra phân lớp cuối cùng trên cả hai tập dữ liệu, \texttt{C4} lại hội tụ gần như hoàn toàn về \texttt{C2} ($p=0.5202$ trên FewRel; $p=0.7405$ trên TACRED) và không tách biệt khỏi đối chứng hoán vị nội lớp \texttt{C5} trong các phép thử có kiểm soát.
+
+Nguyên nhân toán học nằm ở đặc tính tập trung xác suất của bộ phân lớp cosine có độ sắc nét cao. Khi $g_z(b)$ được huấn luyện với hệ số tỉ lệ $s = 20.0$ và hội tụ tới mất mát rất thấp ($\text{CE}_z \approx 0.02$--$0.04$), phân phối hậu nghiệm $p_c(b_s)$ cho bất kỳ mẫu $b_s$ nào thuộc lớp $c$ đều dồn gần như toàn bộ khối lượng xác suất vào đúng lớp $c$. Do đó, sau phép chiếu qua ma trận liên thuộc $A^\top$, phân phối tác vụ cảm sinh $p_{\text{group}}(b_s) = p_c(b_s) A^\top$ tiệm cận vector đơn vị $\mathbf{e}_{r(c)}$ và trở nên gần như bất biến trước biến thiên nội lớp của $b_s$. Hệ quả trực tiếp là thành phần ghép cặp $\operatorname{JS}(p_r(a_s), p_{\text{group}}(b_s))$ chỉ còn phụ thuộc yếu vào sự ghép cặp cụ thể giữa $(a_s, b_s)$, khiến tái hiện biên độc lập \texttt{C2} khôi phục trọn vẹn độ chính xác của \texttt{C4} mà không cần lưu trữ khối hiệp phương sai chéo $K_{ab,c}$.
+
+\subsection{Đánh đổi bộ nhớ--độ chính xác, khoảng cách Oracle và các giới hạn}
+Hình~\ref{fig:pareto} minh họa mối quan hệ đánh đổi giữa dung lượng bộ nhớ mang thông tin (\texttt{InfoMem}) và độ chính xác cuối \texttt{T10 Clean} trên cả hai bộ dữ liệu. Có thể nhận thấy biến thể biên độc lập \texttt{C2} luôn nằm trên biên Pareto phía trên--trái so với \texttt{C4}: ở cấu hình đầy đủ \texttt{IDQ1536}, \texttt{C2} tiết kiệm $120.0$~MiB trên FewRel và $60.0$~MiB trên TACRED với độ chính xác tương đương, trong khi cấu hình gọn \texttt{ORTH768} chỉ tiêu thụ $100.5$--$160.5$~MiB trên FewRel (đạt $83.78\%$ ở hạt giống \texttt{2021}) và $80.2$~MiB trên TACRED (đạt $76.63\%$), gợi mở phương án cân bằng bộ nhớ linh hoạt theo ràng buộc triển khai.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{pareto_memory_accuracy.pdf}
+\caption[Đánh đổi giữa bộ nhớ thống kê InfoMem và độ chính xác T10 Clean]{Đánh đổi giữa dung lượng bộ nhớ thống kê mang thông tin (\texttt{InfoMem}, MiB) và độ chính xác cuối \texttt{T10 Clean} (\%) trên FewRel và TACRED. Biến thể biên độc lập \texttt{C2} thống trị \texttt{C4} về hiệu quả bộ nhớ ($-24.5\%$) tại cùng mức độ chính xác, trong khi cấu hình \texttt{ORTH768} đạt điểm cân bằng gọn nhẹ hơn.}
+\label{fig:pareto}
+\end{figure}
+
+Bên cạnh những kết quả đạt được, phân tích sai số cho thấy khoảng cách định tuyến--Oracle vẫn ở mức $12.29\%$--$12.37\%$ trên FewRel và $19.15\%$--$19.39\%$ trên TACRED (tính theo độ chính xác vi mô), phản ánh giới hạn tự nhiên của biểu diễn truy vấn $q = f_0(x)$ chưa tinh chỉnh trên mô hình BERT đóng băng hoàn toàn khi phân biệt các quan hệ gần nghĩa hoặc chồng chéo thực thể (như các quan hệ địa lý và gia đình trên TACRED). Ngoài ra, luận văn thẳng thắn ghi nhận ba giới hạn cần tiếp tục hoàn thiện: thứ nhất, các biến thể đối chứng bổ sung (\texttt{C0}, \texttt{C1}, \texttt{C7}, \texttt{C8}) và cấu hình gọn \texttt{ORTH768} hiện mới có số liệu đầy đủ trên hạt giống phát triển \texttt{2021} và cần chạy đủ 5 hạt giống bằng hai notebook Colab đã thiết lập sẵn để khép kín bảng Pareto đa hạt giống; thứ hai, việc đối sánh trực tiếp cùng phân hoạch và cùng 5 hạt giống với mã nguồn WAVE-CRE và WAVE++ (đặc biệt trên TACRED) vẫn là bước tiếp nối cần thiết để thay thế các con số tham chiếu trích từ công bố gốc; và thứ ba, giao thức TACRED 40 quan hệ dương (không có \texttt{no\_relation}) tương thích với dòng nghiên cứu CRE 10 tác vụ nhưng chưa đánh giá năng lực từ chối mẫu ngoài lớp quan hệ.

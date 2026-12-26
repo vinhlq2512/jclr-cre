@@ -1,0 +1,61 @@
+\chapter{\HUSTtext{Background and related work}{Cơ sở lý thuyết và nghiên cứu liên quan}}
+
+\section{Trích xuất quan hệ và biểu diễn đánh dấu thực thể}
+Cho một câu văn bản $x = (w_1, w_2, \dots, w_L)$ chứa hai thực thể được chỉ định trước là thực thể đầu $e_1$ và thực thể cuối $e_2$, bài toán trích xuất quan hệ nhằm ánh xạ bộ ba $(x, e_1, e_2)$ về một nhãn quan hệ ngữ nghĩa $y \in \mathcal{Y}$. Trong lĩnh vực trích xuất quan hệ liên tục, hai bộ dữ liệu chuẩn mực được sử dụng rộng rãi nhất là FewRel~\cite{han2018fewrel}, gồm 80 quan hệ cân bằng trích từ Wikipedia, và TACRED~\cite{zhang2017tacred}, gồm 40 quan hệ dương thực tế có phân bố mất cân bằng mạnh sau khi loại nhãn âm \texttt{no\_relation}.
+
+Với các mô hình Transformer mã hóa hai chiều như BERT~\cite{devlin2019bert}, phương pháp biểu diễn cặp thực thể tiêu chuẩn là chèn bốn ký hiệu đánh dấu ranh giới \texttt{[E1]}, \texttt{[/E1]}, \texttt{[E2]} và \texttt{[/E2]} bao quanh hai thực thể trong chuỗi đầu vào. Sau khi câu đã đánh dấu đi qua toàn bộ các tầng tự chú ý, biểu diễn đặc trưng của cặp thực thể được hình thành bằng phép nối hai vector trạng thái ẩn tại vị trí ký hiệu mở đầu của mỗi thực thể:
+\begin{equation}
+h(x) = \bigl[\, h_{\texttt{[E1]}} \,;\, h_{\texttt{[E2]}} \,\bigr] \in \mathbb{R}^{2 d_{\text{hidden}}},
+\label{eq:entity_marker}
+\end{equation}
+trong đó $d_{\text{hidden}} = 768$ với \texttt{bert-base-uncased}, tạo ra không gian đặc trưng có số chiều $d = 1536$. Biểu diễn này mã hóa đồng thời ngữ cảnh cục bộ quanh từng thực thể và tương tác ngữ nghĩa hai chiều giữa chúng trong toàn câu.
+
+\section{Mô hình ngôn ngữ tiền huấn luyện và tinh chỉnh prompt theo tác vụ}
+Khi đối mặt với chuỗi nhiều tác vụ liên tiếp, việc tinh chỉnh toàn bộ trọng số của mô hình ngôn ngữ tiền huấn luyện trên từng tác vụ mới dễ gây dịch chuyển sâu trong không gian biểu diễn và dẫn đến quên nhanh các tri thức cũ. Để hạn chế biến động tham số, kỹ thuật thích nghi tham số hiệu quả bằng prompt liên tục như Prefix-Tuning~\cite{li2021prefix} đóng băng hoàn toàn trọng số gốc của Transformer và chỉ học một tập nhỏ các vector tiền tố khả huấn $P \in \mathbb{R}^{L_p \times d_{\text{hidden}}}$ ghép vào ma trận khóa và giá trị (key/value) của cơ chế tự chú ý.
+
+Trong bối cảnh học liên tục, L2P~\cite{wang2022l2p} đưa ra ý tưởng kho prompt có khóa truy vấn cho phép chọn động tập prompt phù hợp dựa trên biểu diễn tĩnh của mô hình đóng băng. Mở rộng phân tích lý thuyết cho dòng phương pháp này, HiDe-Prompt~\cite{wang2023hideprompt} chứng minh rằng bài toán học liên tục dựa trên prompt có thể phân rã tường minh thành ba bài toán con liên kết chặt chẽ: dự đoán nội tác vụ (Within-Task Prediction --- WTP), suy luận định danh tác vụ (Task-Identity Inference --- TII) và dự đoán thích nghi theo tác vụ (Task-Adaptive Prediction --- TAP). Cấu trúc phân rã này cho thấy hiệu năng cuối cùng của kỹ thuật tinh chỉnh prompt theo tác vụ phụ thuộc đồng thời vào chất lượng thích nghi của từng prompt riêng lẻ và độ chính xác của cơ chế định tuyến không cần mã tác vụ.
+
+\section{Học liên tục và các nghiên cứu liên quan trong CRE}
+Các nghiên cứu về trích xuất quan hệ liên tục có thể phân chia thành hai hướng tiếp cận chính dựa trên ràng buộc lưu trữ mẫu văn bản quá khứ ($M_{\text{raw}}$).
+
+\subsection{Nhóm sử dụng bộ nhớ mẫu gốc ($M_{\text{raw}} \ge 1$)}
+Nhóm phương pháp dựa trên lưu trữ mẫu giữ lại một tập nhỏ câu văn bản tiêu biểu cho mỗi quan hệ đã học để tái kích hoạt tri thức cũ khi huấn luyện tác vụ mới. Đại diện tiêu biểu là EMAR~\cite{han2020emar}, kết hợp lưu trữ bộ nhớ tình tiết với cơ chế củng cố nguyên mẫu quan hệ nhằm ổn định ranh giới phân lớp giữa tác vụ cũ và tác vụ mới. Theo hướng mở rộng năng lực biểu diễn ở chế độ ít mẫu, CPL~\cite{ma2024cpl} kết hợp mẫu gốc lưu trữ với văn bản sinh thêm từ mô hình ngôn ngữ lớn và học tương phản có lề. Mặc dù đạt kết quả cạnh tranh, các phương pháp thuộc nhóm này đều phụ thuộc vào việc lưu giữ văn bản thô hoặc dữ liệu tổng hợp từ mô hình ngoài, do đó không đáp ứng được kịch bản $M_{\text{raw}} = 0$.
+
+\subsection{Nhóm không lưu mẫu gốc ($M_{\text{raw}} = 0$) và tái hiện không gian ẩn}
+Để loại bỏ hoàn toàn việc lưu giữ văn bản gốc, nhiều công trình học liên tục hiện đại khai thác mô hình tiền huấn luyện làm không gian trích xuất đặc trưng ổn định kết hợp lưu trữ thống kê lớp hoặc tổ hợp chuyên gia. Trong thị giác máy tính và học liên tục đa miền, SLCA~\cite{zhang2023slca} sử dụng tốc độ học chậm cho mô hình nền đi cùng bước căn chỉnh bộ phân lớp hậu kỳ bằng phân phối chuẩn theo lớp; FeCAM~\cite{goswami2023fecam} phân lớp bằng khoảng cách Mahalanobis trên hiệp phương sai co rút và biến đổi Tukey nhằm thích ứng với hình học dị biệt giữa các lớp; còn RanPAC~\cite{mcdonnell2023ranpac} chiếu đặc trưng đóng băng lên không gian ngẫu nhiên chiều cao rồi giải nghiệm đóng hồi quy Ridge từ ma trận Gram bậc hai. Khi kích thước mẫu nhỏ hơn số chiều đặc trưng ($N_c \ll d$), phép co tuyến tính ma trận hiệp phương sai mẫu về mục tiêu vô hướng của Ledoit và Wolf~\cite{ledoit2004shrinkage} là nền tảng toán học chuẩn giúp ổn định chỉ số điều kiện và bảo đảm tính xác định dương.
+
+Trong bài toán trích xuất quan hệ liên tục không lưu mẫu gốc, EoE-CRE~\cite{zhou2024eoe} đề xuất khung tổ hợp các chuyên gia phân biệt huấn luyện riêng theo từng tác vụ kết hợp suy luận định danh tác vụ và biểu quyết phân tầng. Gần gũi nhất với nghiên cứu của luận văn là dòng phương pháp thích nghi prompt WAVE-CRE~\cite{le2025wave} và phiên bản mở rộng WAVE++~\cite{dao2026wavepp}. Qua kiểm toán trực tiếp mã nguồn công khai của WAVE-CRE, phương pháp này xây dựng hai không gian biểu diễn song song gồm khóa truy vấn $x_{\text{key}}$ ($q$) và đặc trưng sau khi gắn prompt $x_{\text{encoded}}$ ($z$), sau đó khớp các mô hình Gaussian đơn thành phần độc lập trên từng không gian ($\operatorname{Cov}(q, z) = 0$) để sinh mẫu giả huấn luyện tách biệt bộ định tuyến và bộ phân lớp SWAG mà không sử dụng hàm mất mát ghép nối; đồng thời mã nguồn gốc của WAVE-CRE mở khóa cập nhật tầng embedding cho các ký hiệu đánh dấu thực thể \texttt{[E11]..[E22]}. Kế thừa hướng đi đó, WAVE++~\cite{dao2026wavepp} bổ sung kho prompt chuyên biệt theo tác vụ, mô tả ngữ nghĩa của nhãn quan hệ, ước lượng hiệp phương sai gộp theo tác vụ và biểu quyết phân tầng, qua đó nâng hiệu năng công bố trên FewRel 10 tác vụ từ khoảng $78.7\%$ lên khoảng $82.5\%$. Bảng~\ref{tab:related_work} tổng hợp sự khác biệt cốt lõi giữa các công trình tiêu biểu và khung JCLR-CRE đề xuất.
+
+\begin{table}[htbp]
+\centering
+\caption[So sánh định tính các phương pháp liên quan với JCLR-CRE]{So sánh định tính các phương pháp liên quan với JCLR-CRE theo giả định bộ nhớ và cơ chế mô hình hóa cặp không gian $(q, z)$.}
+\label{tab:related_work}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Phương pháp & Công bố & $M_{\text{raw}}$ & Đóng băng 100\% BERT & Lưu trữ thống kê & Mô hình hóa $(q,z)$ đồng thời & Mất mát ghép nối \\
+\midrule
+EMAR~\cite{han2020emar} & ACL 2020 & $\ge 1$ & Không & Nguyên mẫu & Không & Không \\
+CPL~\cite{ma2024cpl} & LREC-COLING 2024 & $\ge 1$ (+LLM) & Không & Nguyên mẫu & Không & Không \\
+SLCA~\cite{zhang2023slca} & ICCV 2023 & $0$ & Không (học chậm) & $(\mu_c, \Sigma_c)$ đơn không gian & Không & Không \\
+FeCAM~\cite{goswami2023fecam} & NeurIPS 2023 & $0$ & Có & Hiệp phương sai co rút & Không & Không \\
+RanPAC~\cite{mcdonnell2023ranpac} & NeurIPS 2023 & $0$ & Có & Ma trận Gram $X^\top X$ & Không & Không \\
+HiDe-Prompt~\cite{wang2023hideprompt} & NeurIPS 2023 & $0$ & Có & Thống kê $\hat{\mathcal{G}}_c, \mathcal{G}_c$ & Chưa xác nhận ở mức mã$^\dagger$ & Chưa xác nhận$^\dagger$ \\
+EoE-CRE~\cite{zhou2024eoe} & Findings ACL 2024 & $0$ & Có & Đầu chuyên gia & Không & Không \\
+WAVE-CRE~\cite{le2025wave} & AAAI 2025 & $0$ & Không (mở embedding) & GMM độc lập $(q)$ và $(z)$ & Không ($\operatorname{Cov}(q,z)=0$) & Không \\
+WAVE++~\cite{dao2026wavepp} & Neurocomputing 2026 & $0$ & Không & Hiệp phương sai gộp tác vụ & Không$^\dagger$ & Không$^\dagger$ \\
+\midrule
+\textbf{JCLR-CRE (Đề xuất)} & Luận văn này & \textbf{$0$} & \textbf{Có (100\% + markers)} & Khối đồng thời / biên $(q,z)$ & \textbf{Có (Schur có điều kiện)} & \textbf{Có (CE + JS)} \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{0.25em}
+{\footnotesize\raggedright $^\dagger$ Ghi chú thẩm định tài liệu: WAVE-CRE và RanPAC/C8 được kiểm chứng trực tiếp từ mã nguồn cục bộ; các công trình khác đối chiếu từ bài báo công bố gốc và giữ trạng thái thận trọng khi chưa kiểm toán trực tiếp từng dòng mã nguồn.\par}
+\end{table}
+
+\section{Khoảng trống nghiên cứu}
+Tổng hợp các công trình trong Bảng~\ref{tab:related_work} làm bộc lộ ba khoảng trống nghiên cứu cụ thể định hướng trực tiếp cho thiết kế của luận văn. Khoảng trống thứ nhất là sự thiếu vắng kiểm chứng có kiểm soát đối với giả định độc lập giữa $q$ và $z$: trong khi các phương pháp hai không gian hiện hành mặc nhiên đặt $\operatorname{Cov}(q, z) = 0$, chưa có nghiên cứu nào xây dựng đồng thời phép tái hiện có điều kiện ghép cặp, phép tái hiện biên độc lập khớp cùng hiệp phương sai biên hiệu dụng và đối chứng hoán vị nội lớp dưới một hàm mất mát ghép nối phi tuyến để kiểm định thực chất đóng góp của tương quan chéo $(q, z)$.
+
+Khoảng trống thứ hai là thiếu phân tích tách bạch giữa lỗi định tuyến và lỗi phân lớp dưới điều kiện đóng băng tuyệt đối mô hình nền và ký hiệu đánh dấu thực thể. Khi chỉ báo cáo độ chính xác tổng hợp ở tác vụ cuối, rất khó phân biệt sự sụp đổ hiệu năng trên chuỗi 10 tác vụ xuất phát từ việc prompt học kém hay từ bộ định tuyến chọn nhầm prompt. Việc đo song song độ chính xác định tuyến (\texttt{Route@10}) và độ chính xác khi cấp đúng prompt (\texttt{Oracle@10}) là điều kiện cần để chẩn đoán chính xác điểm nghẽn kiến trúc.
+
+Khoảng trống thứ ba nằm ở tính chặt chẽ của giao thức thực nghiệm và hạch toán bộ nhớ thống kê. Các chia tách 10 tác vụ phổ biến trên FewRel và TACRED tiềm ẩn một số mẫu trùng khớp chuỗi đánh dấu giữa tập huấn luyện và tập kiểm tra, đồng thời tồn tại khác biệt về ngưỡng cắt tập kiểm tra cũng như sự vắng mặt của tập kiểm định trên TACRED. Bên cạnh đó, dung lượng bộ nhớ thực sự mang thông tin (\textit{information-bearing bytes}) giữa hiệp phương sai đồng thời, biên độc lập và đường chéo thường không được báo cáo minh bạch. Khung JCLR-CRE cùng hệ thống đối chứng $C_0$--$C_9$ trong hai chương tiếp theo được thiết kế để giải quyết trực tiếp cả ba khoảng trống này.

@@ -1,0 +1,78 @@
+\chapter{\HUSTtext{Experimental setup}{Thiết lập thực nghiệm}}
+
+\section{Bộ dữ liệu và kiểm toán rò rỉ dữ liệu}
+Toàn bộ thực nghiệm của luận văn được tiến hành trên hai bộ dữ liệu trích xuất quan hệ liên tục 10 tác vụ tiêu chuẩn là FewRel~\cite{han2018fewrel} và TACRED~\cite{zhang2017tacred}. Cả hai tập dữ liệu đều được chuẩn hóa về định dạng đánh dấu thực thể thống nhất \texttt{[E1]..[/E1]}, \texttt{[E2]..[/E2]} với độ dài chuỗi tối đa cố định ở mức \texttt{max\_seq\_len = 256} nhằm bảo toàn toàn vẹn ngữ cảnh cho các câu tin tức dài trên TACRED (kiểm chứng ghi nhận $0$ trường hợp cắt cụt ký hiệu thực thể).
+
+\subsection{Phân chia tác vụ trên FewRel và TACRED}
+Tập dữ liệu FewRel gồm $80$ quan hệ cân bằng với $700$ mẫu mỗi quan hệ (tổng cộng $56{,}000$ câu), được chia thành $10$ tác vụ rời nhau, mỗi tác vụ $8$ quan hệ. Theo tỷ lệ tương thích với WAVE-CRE~\cite{le2025wave}, mỗi quan hệ được phân tách thành $420$ mẫu huấn luyện, $140$ mẫu kiểm định và $140$ mẫu kiểm tra ($33{,}600 / 11{,}200 / 11{,}200$). Bên cạnh chế độ đầy đủ (\texttt{full}), tập con \texttt{100-shot} ($8{,}000$ mẫu huấn luyện) chỉ được sử dụng cho giai đoạn chẩn đoán nhanh cơ chế tại hai tác vụ đầu ($T_1/T_2$) trên hạt giống phát triển \texttt{2021}.
+
+Tập dữ liệu TACRED giữ nguyên danh mục $40$ quan hệ dương của WAVE-CRE ($16{,}322$ mẫu, loại bỏ nhãn âm \texttt{no\_relation} và không bao gồm quan hệ \texttt{per:country\_of\_death}), chia thành $10$ tác vụ rời nhau với $4$ quan hệ mỗi tác vụ. Tập kiểm tra tuân thủ giao thức \texttt{wave\_cap41} tái lập chính xác điều kiện \texttt{count <= 40} từ mã nguồn WAVE-CRE, tạo ra $1{,}259$ mẫu kiểm tra trên hạt giống \texttt{2021} (trong đó $19/40$ lớp có $41$ mẫu và lớp nhỏ nhất có $5$ mẫu). Do bộ chia gốc của WAVE-CRE không tách tập kiểm định (\texttt{val\_dataset = []}), giao thức của luận văn tách tất định $10\%$ phân tầng từ tập huấn luyện hiện tại $\mathcal{D}_t^{\text{train}}$ (bảo đảm tối thiểu $1$ mẫu huấn luyện mỗi lớp), thu được $6{,}651$ mẫu huấn luyện (dao động từ $18$ đến $288$ mẫu/lớp) và $740$ mẫu kiểm định (tối thiểu $2$ mẫu/lớp) trên hạt giống \texttt{2021}. Luận văn ghi nhận minh bạch rằng việc tách $10\%$ kiểm định này làm giảm nhẹ kích thước tập huấn luyện so với tập không kiểm định gốc của WAVE-CRE ($7{,}391 \rightarrow 6{,}651$).
+
+\subsection{Kiểm toán trùng lặp và ba giao thức mặt nạ kiểm tra bất biến}
+Trước khi tiến hành bất kỳ quá trình huấn luyện nào, dữ liệu trên cả hai tập chuẩn đều được kiểm toán trùng lặp giữa các phân hoạch (Bảng~\ref{tab:leakage_audit}) nhằm tạo sẵn ba mặt nạ kiểm tra bất biến đọc duy nhất lúc đánh giá. Giao thức chính \texttt{clean\_\allowbreak marked\_\allowbreak test} loại bỏ mọi mẫu kiểm tra có chuỗi đánh dấu thực thể trùng khớp chính xác với tập huấn luyện ($6$ mẫu trên FewRel; $1$ mẫu thuộc lớp \texttt{org:founded} trên TACRED ở hạt giống \texttt{2021}). Giao thức đối sánh \texttt{wave\_\allowbreak compatible\_\allowbreak raw} giữ nguyên $100\%$ tập kiểm tra thô để bảo đảm tính so sánh với số liệu công bố, trong khi giao thức chẩn đoán \texttt{entity\_\allowbreak pair\_\allowbreak overlap\_\allowbreak diagnostic} loại thêm các mẫu trùng cặp bộ ba chuẩn hóa gồm câu thuần và cặp thực thể có thứ tự ($6$ mẫu trên FewRel; $31$ mẫu trên TACRED).
+
+\begin{table}[htbp]
+\centering
+\caption[Kết quả kiểm toán trùng lặp dữ liệu trên FewRel và TACRED]{Kết quả kiểm toán trùng lặp dữ liệu trên hạt giống phát triển \texttt{2021} đối với FewRel (80 quan hệ) và TACRED (40 quan hệ dương).}
+\label{tab:leakage_audit}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Tập dữ liệu & Tiêu chí trùng lặp & $\text{train} \cap \text{val}$ & $\text{train} \cap \text{test}$ & $\text{val} \cap \text{test}$ & Số mẫu kiểm tra còn lại \\
+\midrule
+\multirow{3}{*}{FewRel ($11{,}200$ test)}
+  & Chuỗi đánh dấu chính xác (\texttt{[E1]..[/E2]}) & $10$ & $6$ & $1$ & $11{,}194$ (\texttt{clean\_marked\_test}) \\
+  & Câu thuần chuẩn hóa (chỉ chẩn đoán) & $436$ & $426$ & $146$ & — \\
+  & Câu thuần + cặp thực thể có thứ tự & $10$ & $6$ & $1$ & $11{,}194$ (\texttt{ep\_overlap\_diag}) \\
+\midrule
+\multirow{3}{*}{TACRED ($1{,}259$ test)}
+  & Chuỗi đánh dấu chính xác (\texttt{[E1]..[/E2]}) & $0$ & $1$ & $0$ & $1{,}258$ (\texttt{clean\_marked\_test}) \\
+  & Câu thuần chuẩn hóa (chỉ chẩn đoán) & $180$ & $347$ & $60$ & — \\
+  & Câu thuần + cặp thực thể có thứ tự & $8$ & $30$ & $3$ & $1{,}228$ (\texttt{ep\_overlap\_diag}) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Các biến thể đối chứng và cài đặt chi tiết}
+Để cô lập chặt chẽ từng yếu tố trong khung JCLR-CRE trên cùng mô hình nền \texttt{bert-base-uncased} (mã bản sửa đổi khóa \texttt{86b5e093\allowbreak 4494bd15\allowbreak c9632b12\allowbreak f734a8a6\allowbreak 7f723594}) đóng băng hoàn toàn $100\%$, luận văn xây dựng ma trận các biến thể đối chứng \texttt{C0--C9} như tóm tắt tại Bảng~\ref{tab:variants}. Toàn bộ các biến thể đều chia sẻ cùng thứ tự tác vụ, phân hoạch dữ liệu, lịch trình tối ưu prompt và quy trình đánh giá tăng cường toàn cục không cần mã tác vụ.
+
+\begin{table}[htbp]
+\centering
+\caption[Ma trận các biến thể đối chứng cốt lõi của khung JCLR-CRE]{Ma trận các biến thể đối chứng cốt lõi của khung JCLR-CRE dùng để kiểm định độc lập tác động của ghép cặp $(q, z)$, hàm JS và xấp xỉ hiệp phương sai.}
+\label{tab:variants}
+{\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{4.3cm}cc>{\raggedright\arraybackslash}X@{}}
+\toprule
+Mã & Bộ sinh tái hiện & $\gamma$ & $\tau_{\text{JS}}$ & Mục đích kiểm chứng khoa học \\
+\midrule
+\texttt{C0} & Không tái hiện (\texttt{none}) & $0.0$ & $1.0$ & Cận dưới quên thảm họa khi chỉ học tác vụ hiện tại \\
+\texttt{C1} & Biên độc lập (\texttt{indep.\ marginal}) & $0.0$ & $1.0$ & Đối chứng tái hiện độc lập không ghép nối JS \\
+\texttt{C2} & Biên độc lập (\texttt{indep.\ marginal}) & $0.1$ & $1.0$ & \textbf{Đối chứng trọng tâm} với \texttt{C4} (cùng JS, $K_{ab}=0$) \\
+\texttt{C3} & Đồng thời có điều kiện (\texttt{paired}) & $0.0$ & $1.0$ & Kiểm chứng định lý triệt tiêu cộng tính (\texttt{U09}) \\
+\texttt{C4} & Đồng thời có điều kiện (\texttt{paired}) & $0.5$ & $3.0$ & \textbf{Mô hình JCLR ghép cặp đầy đủ} (Schur + JS mềm) \\
+\texttt{C5} & Hoán vị nội lớp (\texttt{shuffled}) & $0.5$ & $3.0$ & Giữ nguyên đa tập biên của \texttt{C4}, phá hủy ghép cặp \\
+\texttt{C7} & Độc lập đường chéo (\texttt{indep.\ diag}) & $0.1$ & $1.0$ & Đánh đổi bộ nhớ cực gọn (chỉ lưu phương sai) \\
+\texttt{C8} & Nghiệm đóng Ridge (\texttt{analytic\_ridge}) & $0.0$ & — & Đối chứng phân tích đóng (cảm hứng RanPAC) \\
+\texttt{C9} & Gộp theo tác vụ (\texttt{task\_pooled}) & $0.1$ & $1.0$ & Đối chứng chia sẻ hiệp phương sai nội tác vụ \\
+\bottomrule
+\end{tabularx}}
+\end{table}
+
+Trong cấu hình tối ưu khóa cho đánh giá 5 hạt giống, mỗi prompt tác vụ có chiều dài $L_p = 8$ và được huấn luyện với kích thước lô $16$, tốc độ học $5\times 10^{-3}$ trong $10$ epoch trên FewRel hoặc $25$ epoch trên TACRED. Hệ số co hiệp phương sai được cố định tại $\lambda = 0.1$ cùng số lượng mẫu tái hiện $100$ mẫu cho mỗi lớp cũ. Ở Giai đoạn~4, bộ định tuyến dùng thân MLP ẩn $512$ chiều với \texttt{dropout=0.3}, hệ số tỉ lệ cosine $20.0$, làm mịn nhãn $0.05$, cân bằng lớp $1:1$, tái khởi tạo tham số định tuyến và tối ưu trong $60$ epoch bằng lịch tốc độ học cosine với tốc độ học khởi tạo $2\times 10^{-3}$, kích thước lô $128$ và trọng số suy giảm $0.01$.
+
+\section{Các độ đo đánh giá}
+Gọi $A_{t,j}$ là độ chính xác phân lớp tăng cường toàn cục trên tập kiểm tra của tác vụ $j$ sau khi mô hình hoàn tất huấn luyện đến tác vụ $t$ ($1 \le j \le t \le T$). Hiệu năng tại bước $t$ được đo bằng độ chính xác trung bình theo tác vụ (\texttt{Macro} $\bar{A}_t$), với hiệu năng cuối cùng là $\text{T10} = \bar{A}_T$, và hiệu năng xuyên suốt chuỗi học được tổng hợp bằng độ chính xác tích lũy trung bình (\texttt{AIA}):
+\begin{equation}
+\bar{A}_t = \frac{1}{t}\sum_{j=1}^{t} A_{t,j}, \qquad \text{AIA} = \frac{1}{T}\sum_{t=1}^{T} \bar{A}_t.
+\label{eq:accuracy}
+\end{equation}
+Mức độ suy giảm hiệu năng trên các tác vụ quá khứ được lượng hóa bằng độ quên trung bình tại bước cuối (\texttt{Fgt@10}, không cắt cận dưới bằng $0$ để ghi nhận trung thực cả chuyển giao ngược dương nếu xảy ra):
+\begin{equation}
+\text{Fgt@}T = \frac{1}{T - 1}\sum_{j=1}^{T-1}\left(\max_{k \in \{j,\dots,T-1\}} A_{k,j} - A_{T,j}\right).
+\label{eq:forgetting}
+\end{equation}
+Nhằm phân tách rạch ròi sai số định tuyến khỏi năng lực phân lớp của nhánh prompt, luận văn báo cáo đồng thời độ chính xác định tuyến tác vụ (\texttt{Route@10}), độ chính xác Oracle khi biết đúng mã tác vụ (\texttt{Oracle@10}) và khoảng cách Oracle đo trên độ chính xác vi mô ($\text{OracleGap} = \text{Oracle@10} - \text{Micro@10}$). Bên cạnh đó, chất lượng hiệu chuẩn xác suất được đo qua âm lôgarit hợp lý (\texttt{NLL}) và sai số hiệu chuẩn kỳ vọng (\texttt{ECE}), còn chi phí lưu trữ được hạch toán theo dung lượng bộ nhớ thực sự mang thông tin (\texttt{InfoMem}, đơn vị MiB). Với đánh giá đa hạt giống ($n = 5$), mọi chỉ số chính được báo cáo kèm độ lệch chuẩn mẫu, khoảng tin cậy $95\%$ theo phân phối $t$-Student ($df = 4$), kiểm định $t$-test ghép cặp và kích thước hiệu ứng Cohen's $d_z$.
+
+\section{Đảm bảo khả năng tái lập và kiểm thử tự động}
+Quy trình thực nghiệm tuân thủ ba tầng bảo chứng tái lập nghiêm ngặt. Thứ nhất, hạt giống phát triển \texttt{2021} được tách biệt tuyệt đối khỏi tập 5 hạt giống đánh giá cuối \texttt{[2121, 2221, 2321, 2421, 2521]}; từ mỗi hạt giống gốc, bảy luồng sinh số ngẫu nhiên độc lập cho thứ tự tác vụ, phân hoạch dữ liệu, tập con, khởi tạo mô hình, phép chiếu, lấy mẫu ẩn và hoán vị ghép cặp đều được dẫn xuất tất định qua hàm băm SHA-256. Thứ hai, toàn bộ khối tính toán lõi được bảo vệ bởi bộ 16 kiểm thử đơn vị và tích hợp ngoại tuyến trên CPU (\texttt{U01--U19}, \texttt{I01}), xác minh tính chính xác của mô-men phân phối chuẩn 2 chiều, phần bù Schur, các trường hợp biên $N=1, 2 < d$, tính nhất quán $K_{bb}^{\text{eff}}$, định lý triệt tiêu $\gamma=0$, phạm vi lan truyền gradient (bảo đảm không cập nhật BERT hay prompt trên lô tổng hợp), rào chắn truy cập dữ liệu và khả năng phục hồi nguyên tử từ điểm kiểm tra (\texttt{.pt} kèm \texttt{.sha256}). Thứ ba, mọi thí nghiệm dữ liệu thật đều thực thi đồng nhất trên Google Colab GPU T4 ($16$~GB VRAM) với \texttt{FP16 AMP} cho mô hình nền và \texttt{float32}/\texttt{float64} cho ngân hàng thống kê CPU, đồng thời lưu tự động bộ ba tệp \texttt{metrics.json}, \texttt{resolved\_config.yaml} và \texttt{resource\_env.json} cho toàn bộ 66 lượt chạy đã thực hiện.

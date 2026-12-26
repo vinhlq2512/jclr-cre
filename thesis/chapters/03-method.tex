@@ -1,0 +1,103 @@
+\chapter{\HUSTtext{Proposed method}{Phương pháp đề xuất}}
+
+\section{Phát biểu bài toán hình thức}
+Bài toán trích xuất quan hệ liên tục xét một chuỗi gồm $T = 10$ tác vụ nối tiếp $\mathcal{D}_1, \mathcal{D}_2, \dots, \mathcal{D}_T$. Tại bước học tác vụ $t$, mô hình chỉ được phép truy cập tập huấn luyện hiện tại $\mathcal{D}_t^{\text{train}} = \{(x_i, y_i)\}_{i=1}^{N_t}$ (cùng tập kiểm định hiện tại $\mathcal{D}_t^{\text{val}}$ cho mục đích theo dõi chẩn đoán), với tập nhãn quan hệ mới $\mathcal{R}_t$ rời nhau từng đôi một so với mọi tác vụ khác ($\mathcal{R}_t \cap \mathcal{R}_{t'} = \emptyset$ với mọi $t \neq t'$). Gọi $\mathcal{S}_t = \bigcup_{k=1}^{t} \mathcal{R}_k$ là tập toàn bộ các quan hệ đã quan sát đến hết tác vụ $t$.
+
+Luận văn áp đặt ràng buộc bộ nhớ nghiêm ngặt không lưu mẫu văn bản gốc ($M_{\text{raw}} = 0$) và không lưu đặc trưng cá thể ($M_{\text{instance\_feature}} = 0$) sau khi rời khỏi tác vụ $t$. Chỉ các tham số mô hình, kho prompt đã đóng băng, ma trận chiếu cố định và các mô-men thống kê tổng hợp bậc nhất, bậc hai theo lớp được phép lưu giữ qua ranh giới tác vụ. Tại thời điểm suy luận, với một câu kiểm tra $x$ bất kỳ không kèm mã tác vụ, hệ thống phải đưa ra dự đoán $\hat{y} \in \mathcal{S}_t$.
+
+\section{Tổng quan kiến trúc JCLR-CRE}
+Để thực hiện kỹ thuật tinh chỉnh prompt theo tác vụ dưới ràng buộc đóng băng hoàn toàn mô hình nền, khung \textbf{JCLR-CRE} (minh họa tại Hình~\ref{fig:architecture}) được cấu trúc thành bốn khối chức năng phối hợp theo quy trình bốn giai đoạn trên từng tác vụ.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{architecture.pdf}
+\caption[Kiến trúc tổng thể và luồng huấn luyện--suy luận của khung JCLR-CRE]{Kiến trúc tổng thể và quy trình huấn luyện--suy luận của khung JCLR-CRE. Nhánh truy vấn tĩnh $f_0(x)$ và nhánh có prompt $f(x, P_r)$ dùng chung mô hình BERT đóng băng $100\%$; các mô-men thống kê được lưu trên CPU và tái hiện tại Giai đoạn 4 để căn chỉnh đồng thời bộ định tuyến MLP $g_q(a)$ và bộ phân lớp cosine $g_z(b)$.}
+\label{fig:architecture}
+\end{figure}
+
+Khối thứ nhất là bộ mã hóa hai nhánh chia sẻ cùng mô hình \texttt{bert-\allowbreak base-\allowbreak uncased} cố định hoàn toàn ở chế độ \texttt{eval()}. Nhánh truy vấn tĩnh tính vector bất biến $q = f_0(x) \in \mathbb{R}^{1536}$ không gắn prompt theo công thức~\eqref{eq:entity_marker}, trong khi nhánh thích nghi tính đặc trưng có prompt $z = f(x, P_r) \in \mathbb{R}^{1536}$ bằng cách chèn prompt tiền tố $P_r$ dài $L_p = 8$ của tác vụ $r$ vào các tầng tự chú ý. Trong Giai đoạn~1 của tác vụ $t$, chỉ prompt mới $P_t$ được tối ưu trên $\mathcal{D}_t^{\text{train}}$; sau khi kết thúc tác vụ $t$, $P_t$ bị đóng băng vĩnh viễn nhằm ngăn chặn sự trôi biểu diễn của toàn bộ các tác vụ quá khứ.
+
+Khối thứ hai là bộ chiếu toàn cục cố định (\texttt{FrozenProjection}) ánh xạ tách biệt hai nhánh sang không gian làm việc $(p_q, p_z)$ theo $a = U_q^\top (q - m_{q0}) \in \mathbb{R}^{p_q}$ và $b = U_z^\top (z - m_{z0}) \in \mathbb{R}^{p_z}$. Thay vì nén bằng PCA khớp duy nhất trên $T_1$ vốn tạo thiên lệch không gian về tác vụ đầu tiên, cấu hình tối ưu của JCLR-CRE giữ nguyên toàn bộ không gian truy vấn $U_q = I_{1536}$ (\texttt{IDQ1536}) hoặc sử dụng phép chiếu trực giao ngẫu nhiên bất biến tác vụ $p_q = 768$ (\texttt{ORTH768}), kết hợp với phép chiếu trực giao ngẫu nhiên $p_z = 256$ trên nhánh có prompt. Khối thứ ba là ngân hàng thống kê lưu trên CPU (\texttt{StatisticalMemoryBank}), chỉ ghi nhận mô-men điều chuẩn của từng lớp $c \in \mathcal{S}_t$ cùng cơ chế kiểm soát khóa cấm đảm bảo tuyệt đối không lưu dữ liệu văn bản hay đặc trưng từng mẫu. Cuối cùng, khối thứ tư gồm bộ định tuyến mức quan hệ $g_q(a)$ (thân MLP 2 tầng) và bộ phân lớp cosine mở rộng $g_z(b)$ được căn chỉnh đồng thời trong Giai đoạn~4 trên tổ hợp mẫu thật hiện tại cân bằng 1:1 và mẫu ẩn tổng hợp của các lớp cũ.
+
+\section{Thống kê đồng thời và lấy mẫu phần bù Schur có điều kiện}
+Ngay sau khi hoàn tất tối ưu prompt $P_t$ tại tác vụ $t$, hệ thống chạy Giai đoạn~2 để trích xuất tất định ở chế độ \texttt{eval()} toàn bộ cặp vector đã chiếu $(a_i, b_i)$ từ cùng một câu huấn luyện $x_i \in \mathcal{D}_t^{\text{train}}$. Với mỗi quan hệ $c \in \mathcal{R}_t$ có $N_c$ mẫu huấn luyện, hai vector được nối thành biến ngẫu nhiên đồng thời $w_i = [a_i; b_i] \in \mathbb{R}^p$, trong đó $p = p_q + p_z$.
+
+\subsection{Ước lượng mô-men và phép co hiệp phương sai đồng thời nhất quán}
+Ở Giai đoạn~3, trung bình mẫu $\mu_c \in \mathbb{R}^p$ và ma trận hiệp phương sai mẫu $S_c \in \mathbb{R}^{p \times p}$ được tính bằng số học độ chính xác kép (\texttt{float64}) nhằm hạn chế sai số làm tròn:
+\begin{equation}
+\mu_c = \frac{1}{N_c}\sum_{i=1}^{N_c} w_i = \begin{bmatrix} \mu_{a,c} \\ \mu_{b,c} \end{bmatrix}, \quad
+S_c = \begin{cases}
+\dfrac{1}{N_c - 1}\displaystyle\sum_{i=1}^{N_c}(w_i - \mu_c)(w_i - \mu_c)^\top & \text{nếu } N_c > 1, \\
+\mathbf{0}_{p \times p} & \text{nếu } N_c = 1.
+\end{cases}
+\label{eq:sample_moments}
+\end{equation}
+Vì số lượng mẫu huấn luyện mỗi lớp ($N_c \in [18, 420]$) nhỏ hơn nhiều so với số chiều ghép ($p$ lên đến $1792$), ma trận $S_c$ bị thiếu hạng và không khả nghịch. Vận dụng nguyên lý co rút hiệp phương sai tuyến tính~\cite{ledoit2004shrinkage}, luận văn thực hiện phép co nhất quán trên toàn bộ ma trận khối $p \times p$:
+\begin{equation}
+\tau_c = \max\!\left(\frac{\operatorname{tr}(S_c)}{p},\, \varepsilon_{\text{floor}}\right), \quad
+K_c = (1 - \lambda) S_c + \lambda \tau_c I_p + \varepsilon I_p, \quad
+K_c \leftarrow \frac{1}{2}(K_c + K_c^\top),
+\label{eq:coherent_shrinkage}
+\end{equation}
+với hệ số co mặc định $\lambda = 0.1$ và $\varepsilon = 10^{-6}$; trường hợp biên $N_c = 1$ sử dụng phương sai tiên nghiệm dương $0.01 I_p$ để đảm bảo $K_c$ luôn xác định dương.
+
+\subsection{Phân rã phần bù Schur và đảm bảo tính nhất quán biên}
+Phân hoạch ma trận đối xứng xác định dương $K_c$ thành bốn khối theo chiều $(p_q, p_z)$:
+\begin{equation}
+K_c = \begin{bmatrix} K_{aa,c} & K_{ab,c} \\ K_{ba,c} & K_{bb,c} \end{bmatrix}.
+\end{equation}
+Dưới giả định phân phối chuẩn đồng thời $\mathcal{N}(\mu_c, K_c)$, phân phối có điều kiện của $b$ khi biết $a$ là phân phối chuẩn xác định bởi toán tử hồi quy $B_c \in \mathbb{R}^{p_z \times p_q}$ và hiệp phương sai phần dư Schur $R_c \in \mathbb{R}^{p_z \times p_z}$:
+\begin{equation}
+B_c = \bigl(K_{aa,c}^{-1} K_{ab,c}\bigr)^\top, \qquad R_c = K_{bb,c} - B_c K_{ab,c}, \qquad R_c \leftarrow \frac{1}{2}(R_c + R_c^\top).
+\label{eq:schur}
+\end{equation}
+Trong cài đặt thực tế, $B_c$ luôn được giải trực tiếp qua hệ tuyến tính (\texttt{torch.linalg.solve}) thay vì tính ma trận nghịch đảo tường minh. Khi phân tích Cholesky tìm $L_{a,c}$ và $L_{R,c}$, thuật toán áp dụng cơ chế thêm nhiễu đường chéo theo tỉ lệ và dự phòng kẹp trị riêng đối xứng để đảm bảo thu được hai ma trận xác định dương $K_{aa,c}^{\text{eff}}$ và $R_c^{\text{eff}}$. Để các biến thể biên độc lập (\texttt{C1}, \texttt{C2}) có phân phối biên khớp tuyệt đối với biến thể ghép cặp (\texttt{C4}), ma trận hiệp phương sai biên hiệu dụng của $b$ được tái lập nhất quán:
+\begin{equation}
+K_{bb,c}^{\text{eff}} = B_c K_{aa,c}^{\text{eff}} B_c^\top + R_c^{\text{eff}}.
+\label{eq:kbb_eff}
+\end{equation}
+Từ hai vector nhiễu chuẩn độc lập $\varepsilon_a \sim \mathcal{N}(0, I_{p_q})$ và $\varepsilon_b \sim \mathcal{N}(0, I_{p_z})$, bộ lấy mẫu ghép cặp có điều kiện (\texttt{paired\_\allowbreak conditional}, \texttt{C4}) tổng hợp cặp đặc trưng ẩn $(a_s, b_s)$ theo công thức:
+\begin{equation}
+a_s = \mu_{a,c} + L_{a,c}\varepsilon_a, \qquad b_s = \mu_{b,c} + B_c(a_s - \mu_{a,c}) + L_{R,c}\varepsilon_b.
+\label{eq:conditional_sampling}
+\end{equation}
+Ngược lại, chế độ tái hiện biên độc lập (\texttt{C1}, \texttt{C2}) sinh độc lập $a_s \sim \mathcal{N}(\mu_{a,c}, K_{aa,c}^{\text{eff}})$ và $b_s \sim \mathcal{N}(\mu_{b,c}, K_{bb,c}^{\text{eff}})$, nhờ đó không cần lưu trữ khối hiệp phương sai chéo $K_{ab,c}$ và cắt giảm trực tiếp dung lượng bộ nhớ thống kê.
+
+\section{Hàm mục tiêu ghép nối và thiết kế bộ định tuyến cân bằng}
+
+\subsection{Hàm mất mát ghép nối CE + JS và định lý triệt tiêu khi $\gamma = 0$}
+Gọi $A \in \{0, 1\}^{R_{\le t} \times C_{\le t}}$ là ma trận liên thuộc giữa tập tác vụ đã thấy và tập quan hệ đã thấy, trong đó mỗi cột $c$ có đúng một phần tử bằng $1$ tại hàng ứng với tác vụ chứa quan hệ $c$. Từ phân phối định tuyến $p_r = \operatorname{softmax}(g_q^{\text{route}}(a)/\tau_{\text{JS}})$ và phân phối phân lớp $p_c = \operatorname{softmax}(g_z(b)/\tau_{\text{JS}})$, phân phối tác vụ cảm sinh bởi bộ phân lớp là $p_{\text{group}} = p_c A^\top$. Độ lệch nhất quán giữa hai phân phối được đo bằng phân kỳ Jensen--Shannon đối xứng:
+\begin{equation}
+\operatorname{JS}(p_r, p_{\text{group}}) = \frac{1}{2}\operatorname{KL}\!\left(p_r \,\middle\|\, m\right) + \frac{1}{2}\operatorname{KL}\!\left(p_{\text{group}} \,\middle\|\, m\right), \qquad m = \frac{1}{2}(p_r + p_{\text{group}}).
+\label{eq:js_loss}
+\end{equation}
+Trên mỗi lô mẫu tái hiện tổng hợp $(a_s, b_s, y_s)$, hàm mất mát ghép nối có dạng:
+\begin{equation}
+\mathcal{L}_{\text{replay}} = \alpha\,\operatorname{CE}\bigl(g_z(b_s), y_s\bigr) + \beta\,\operatorname{CE}\bigl(g_q(a_s), y_s\bigr) + \gamma\,\operatorname{JS}\bigl(p_{r,s}, p_{\text{group},s}\bigr),
+\label{eq:replay_loss}
+\end{equation}
+kết hợp với hàm mất mát trên mẫu thật của tác vụ hiện tại thành $\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{real}} + \rho\,\mathcal{L}_{\text{replay}}$. Về mặt lý thuyết (\textit{Định lý triệt tiêu cộng tính}, kiểm thử \texttt{U09}), khi $\gamma = 0$, kỳ vọng của $\mathcal{L}_{\text{replay}}$ phân tách hoàn toàn thành $\mathbb{E}_{a_s}[\beta\operatorname{CE}_q(a_s)] + \mathbb{E}_{b_s}[\alpha\operatorname{CE}_z(b_s)]$, chỉ phụ thuộc vào hai phân phối biên $(K_{aa}, K_{bb})$ và hoàn toàn độc lập với hiệp phương sai chéo $K_{ab}$. Chỉ khi $\gamma > 0$, sự ghép cặp của phân phối đồng thời mới có thể ảnh hưởng đến giá trị kỳ vọng của hàm mục tiêu và gradient cập nhật.
+
+\subsection{Bộ thiết kế ba thành phần cho định tuyến ổn định trên 10 tác vụ}
+Thực nghiệm chẩn đoán sơ bộ trên chuỗi 10 tác vụ FewRel (trình bày chi tiết tại Chương~\ref{ch:results}) cho thấy cấu hình gốc dùng phép chiếu $T_1$-PCA ($p_q = 256$), bộ định tuyến tuyến tính mức tác vụ và huấn luyện không cân bằng bị sụp đổ định tuyến nghiêm trọng (\texttt{Route@10} $= 39.38\%$ trong khi \texttt{Oracle@10} đạt $96.04\%$). Để khắc phục tận gốc điểm nghẽn này, JCLR-CRE tích hợp đồng bộ ba cải tiến ở Giai đoạn~4.
+
+Trước hết, mô hình loại bỏ phép chiếu PCA khớp riêng trên $T_1$ --- vốn làm tỷ lệ phương sai giải thích $\text{EVR}_q$ suy giảm mạnh trên các tác vụ đến sau --- bằng cách giữ toàn bộ không gian truy vấn $p_q = 1536$ (\texttt{IDQ1536}) hoặc dùng phép chiếu trực giao ngẫu nhiên bất biến tác vụ $p_q = 768$ (\texttt{ORTH768}), đi kèm $p_z = 256$ trực giao ngẫu nhiên. Tiếp theo, thay vì dùng một siêu phẳng tuyến tính duy nhất đại diện cho mỗi tác vụ chứa 4 đến 8 quan hệ dị biệt về ngữ nghĩa, bộ định tuyến tính điểm số cosine $s_c(a)$ ở mức từng quan hệ $c \in \mathcal{S}_t$ rồi tổng hợp điểm tác vụ $r$ thông qua toán tử LogSumExp mượt (\texttt{relation\_logsumexp}):
+\begin{equation}
+\ell_{\text{route}}(a)_r = \log \sum_{c \in \mathcal{R}_r} \exp\bigl(s_c(a)\bigr).
+\label{eq:rel_lse}
+\end{equation}
+Cuối cùng, nhằm xóa bỏ độ lệch hiện tại $4.2\times$ giữa 420 mẫu thật mỗi lớp của tác vụ mới và 100 mẫu tổng hợp mỗi lớp cũ trên FewRel, số lượng mẫu thật của từng lớp hiện tại ở Giai đoạn~4 được lấy mẫu cân bằng đúng tỷ lệ $1:1$ ($100$ mẫu/lớp). Bộ định tuyến sử dụng kiến trúc MLP hai tầng với tầng ẩn $512$ chiều, \texttt{dropout=0.3}, tái khởi tạo trọng số sạch ở mỗi giai đoạn căn chỉnh, hệ số tỉ lệ cosine $s = 20.0$, lịch tốc độ học cosine trên 60 epoch và làm mịn nhãn $\epsilon_{\text{ls}} = 0.05$. Trong toàn bộ Giai đoạn~4, gradient chỉ cập nhật hai đầu ra $(g_q, g_z)$ và bị chặn hoàn toàn trước mô hình BERT cũng như kho prompt.
+
+\section{Suy luận không mã tác vụ và phân tích chi phí}
+Tại thời điểm kiểm tra với một câu đánh dấu thực thể $x$ bất kỳ mà không có mã tác vụ, hệ thống thực thi quy trình suy luận tất định gồm ba bước:
+\begin{enumerate}
+\item Trích xuất biểu diễn truy vấn tĩnh $q = f_0(x)$ và chiếu sang $a = U_q^\top (q - m_{q0})$.
+\item Tính điểm tuyến tác vụ $\ell_{\text{route}}(a)$ theo phương trình~\eqref{eq:rel_lse} và lựa chọn tuyến dự đoán $\hat{r} = \arg\max_{r \in \{1,\dots,t\}} \ell_{\text{route}}(a)_r$.
+\item Nạp prompt tương ứng $P_{\hat{r}}$, trích xuất $z = f(x, P_{\hat{r}})$, chiếu sang $b = U_z^\top (z - m_{z0})$ và dự đoán nhãn quan hệ trên toàn bộ tập lớp đã học:
+\begin{equation}
+\hat{y} = \arg\max_{c \in \mathcal{S}_t} g_z(b)_c.
+\label{eq:inference}
+\end{equation}
+\end{enumerate}
+
+Về độ phức tạp suy luận, mỗi câu kiểm tra chỉ đòi hỏi đúng hai lượt lan truyền xuôi qua mô hình \texttt{bert-base-uncased} (một lượt truy vấn không prompt và một lượt có prompt $P_{\hat{r}}$), do đó chi phí tính toán bất biến $O(1)$ theo số lượng tác vụ $T$ thay vì tăng tuyến tính $O(T)$ như các phương pháp duyệt toàn bộ chuyên gia. Về bộ nhớ thống kê lưu trên CPU ở độ chính xác \texttt{float32}, biến thể đồng thời đầy đủ (\texttt{C4}) cần lưu trung bình $(p_q+p_z)$ cùng phần tam giác trên của $K_c$ có kích thước $(p_q+p_z)(p_q+p_z+1)/2$, tương đương $490.8$~MiB cho 80 quan hệ FewRel và $245.4$~MiB cho 40 quan hệ TACRED tại cấu hình $(1536, 256)$. Khi chuyển sang biến thể biên độc lập (\texttt{C2}), việc loại bỏ khối chéo $K_{ab,c}$ giảm bộ nhớ mang thông tin xuống còn $370.8$~MiB trên FewRel và $185.4$~MiB trên TACRED (tiết kiệm $24.5\%$); hơn nữa, cấu hình gọn \texttt{ORTH768} ($p_q=768, p_z=256$) tiếp tục thu gọn dung lượng xuống $100.5$~MiB (FewRel) và $50.2$~MiB (TACRED). Toàn bộ ngân hàng thống kê nằm hoàn toàn trên CPU, giữ mức tiêu thụ VRAM đỉnh trên GPU T4 ở chế độ \texttt{FP16 AMP} luôn dưới $1.7$~GiB.

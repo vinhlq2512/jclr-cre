@@ -1,0 +1,58 @@
+\clearpage
+\phantomsection
+\chapter*{\HUSTtext{Appendix}{Phụ lục}}
+\addcontentsline{toc}{chapter}{\HUSTtext{APPENDIX}{PHỤ LỤC}}
+\renewcommand{\thetable}{A.\arabic{table}}
+\setcounter{table}{0}
+
+\section*{A. Bảng kết quả chi tiết từng hạt giống (5 hạt giống khóa \texttt{[2121..2521]})}
+Bảng~\ref{tab:per_seed} trình bày độ chính xác cuối \texttt{T10 Clean} (\%) trên từng hạt giống đánh giá độc lập trích xuất tự động từ thư mục \texttt{runs/jclr\_\allowbreak multiseed\_\allowbreak \{fewrel,tacred\}/}.
+
+\begin{table}[htbp]
+\centering
+\caption{Độ chính xác cuối \texttt{T10 Clean} (\%) trên từng hạt giống đánh giá độc lập.}
+\label{tab:per_seed}
+{\small
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Tập dữ liệu & Biến thể & 2121 & 2221 & 2321 & 2421 & 2521 & Trung bình $\pm$ SD \\
+\midrule
+\multirow{2}{*}{FewRel ($10\times 8$)}
+  & \texttt{JCLR-C2} & $84.56$ & $84.29$ & $84.18$ & $84.46$ & $84.48$ & $84.40 \pm 0.15$ \\
+  & \texttt{JCLR-C4} & $84.52$ & $84.48$ & $84.39$ & $84.33$ & $84.49$ & $84.44 \pm 0.08$ \\
+\midrule
+\multirow{2}{*}{TACRED ($10\times 4$)}
+  & \texttt{JCLR-C2} & $76.98$ & $76.05$ & $75.29$ & $75.70$ & $75.35$ & $75.87 \pm 0.69$ \\
+  & \texttt{JCLR-C4} & $76.41$ & $75.42$ & $75.76$ & $76.25$ & $76.05$ & $75.98 \pm 0.40$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section*{B. Hướng dẫn tái lập mã nguồn và thực nghiệm}
+Toàn bộ mã nguồn cài đặt, tập kiểm thử CPU, cấu hình YAML, notebook Google Colab và nhật ký 66 lượt chạy được lưu trữ độc lập trong kho lưu trữ \texttt{jclr-cre}:
+\begin{itemize}
+\item \textbf{Chạy kiểm thử đơn vị và tích hợp CPU (\texttt{U01--U19}, \texttt{I01}):}\\
+  {\footnotesize\texttt{pytest -v}}
+\item \textbf{Chạy thực nghiệm 10 tác vụ trên GPU CUDA:}\\
+  {\footnotesize\texttt{python experiments/run\_jclr\_cre.py \textbackslash}\\
+  \texttt{~~--config configs/track\_b/jclr\_c2\_fewrel\_10task\_idq1536\_opt.yaml \textbackslash}\\
+  \texttt{~~--seed 2121 --output-dir runs/custom\_run}}
+\item \textbf{Tổng hợp bảng CSV/Markdown và vẽ biểu đồ từ \texttt{runs/}:}\\
+  {\footnotesize\texttt{python experiments/summarize\_runs.py --runs-dir runs --out-dir runs/summary}}
+\item \textbf{Notebook Colab bổ sung 5 hạt giống (\texttt{C1}, \texttt{C2\_ORTH768}, \texttt{C7}, \texttt{C8}, \texttt{C0}):}\\
+  {\footnotesize\texttt{notebooks/jclr\_ablations\_fewrel\_seed2121\_2521.ipynb}\\
+  \texttt{notebooks/jclr\_ablations\_tacred\_seed2121\_2521.ipynb}}
+\end{itemize}
+
+\section*{C. Định danh SHA-256 của các gói kết quả đã xác minh}
+Các gói kết quả chính đã được kiểm chứng toàn vẹn mã băm SHA-256 (lưu chi tiết trong \texttt{docs/JCLR\_PAPER\_TABLES.md}):
+\begin{itemize}
+\item \texttt{jclr\_multiseed\_fewrel\_results.zip}:\\
+  {\footnotesize\texttt{633aba320bd7a0c6bfd9b6c38a0ca1571c082f90171d78389a26e241c3c5bad8}}
+\item \texttt{jclr\_multiseed\_tacred\_results.zip}:\\
+  {\footnotesize\texttt{9165e35babac6e2e4e4781af0ab2762454bf0b3abc734bd7206f5e895d0c2066}}
+\item \texttt{jclr\_router\_opt\_10task\_results.zip}:\\
+  {\footnotesize\texttt{030f54b67c2fbc2057cf0a1aecc303e70c0dcb301d29f90cbabc72687c136957}}
+\item \texttt{jclr\_tacred\_ep25\_10task\_results.zip}:\\
+  {\footnotesize\texttt{7eb04d9092344b909286b18434b72165ef826f01f76ccac884f1b96498801ada}}
+\end{itemize}
