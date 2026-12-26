@@ -1,0 +1,88 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{\setmainfont{Liberation Serif}}}
+\usepackage{amsmath,amssymb}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric}
+% Okabe-Ito colorblind-safe palette
+\definecolor{oiBlue}{RGB}{0,114,178}
+\definecolor{oiOrange}{RGB}{213,94,0}
+\definecolor{oiGreen}{RGB}{0,158,115}
+\definecolor{oiPurple}{RGB}{120,94,160}
+\definecolor{oiSky}{RGB}{86,180,233}
+\definecolor{oiGray}{RGB}{95,95,95}
+\definecolor{bgBlue}{RGB}{236,244,250}
+\definecolor{bgGreen}{RGB}{235,247,242}
+\definecolor{bgOrange}{RGB}{253,242,233}
+\definecolor{bgGray}{RGB}{245,245,247}
+\begin{document}
+\begin{tikzpicture}[
+  font=\footnotesize,
+  node distance=5mm and 7mm,
+  box/.style={draw=#1, fill=#1!10, rounded corners=2.5pt, line width=0.8pt, align=center, inner sep=4.5pt, minimum height=9mm},
+  frozen/.style={draw=oiBlue, fill=bgBlue, rounded corners=2.5pt, line width=0.9pt, align=center, inner sep=4.5pt, minimum height=10mm},
+  train/.style={draw=oiOrange, fill=bgOrange, rounded corners=2.5pt, line width=0.9pt, align=center, inner sep=4.5pt, minimum height=10mm},
+  mem/.style={draw=oiGreen, fill=bgGreen, rounded corners=2.5pt, line width=0.9pt, align=center, inner sep=4.5pt, minimum height=10mm},
+  arr/.style={-{Latex[length=2.1mm,width=1.4mm]}, line width=0.75pt, color=oiGray},
+  darr/.style={-{Latex[length=2.1mm,width=1.4mm]}, line width=0.8pt, dashed, color=oiPurple},
+  lbl/.style={font=\scriptsize, text=oiGray, align=center}
+]
+
+% Input
+\node[box=oiGray, minimum width=24mm] (inp) {\textbf{Câu đầu vào $x$}\\{\scriptsize\texttt{[E1]..[/E1], [E2]..[/E2]}}};
+
+% Two BERT branches (spaced cleanly)
+\node[frozen, above right=5mm and 11mm of inp, minimum width=31mm] (f0) {\textbf{Nhánh truy vấn $f_0(x)$}\\{\scriptsize BERT đóng băng 100\%}\\{\scriptsize $q \in \mathbb{R}^{1536}$}};
+\node[frozen, below right=5mm and 11mm of inp, minimum width=31mm] (fp) {\textbf{Nhánh prompt $f(x, P_r)$}\\{\scriptsize BERT đóng băng + Kho $P_r$}\\{\scriptsize $z \in \mathbb{R}^{1536}$ ($L_p=8$)}};
+
+% Frozen projections
+\node[frozen, right=7mm of f0, minimum width=25mm] (uq) {\textbf{Chiếu cố định $U_q$}\\{\scriptsize \texttt{IDQ1536} / \texttt{ORTH768}}\\{\scriptsize $a \in \mathbb{R}^{p_q}$}};
+\node[frozen, right=7mm of fp, minimum width=25mm] (uz) {\textbf{Chiếu cố định $U_z$}\\{\scriptsize \texttt{ORTH256} bất biến}\\{\scriptsize $b \in \mathbb{R}^{p_z}$}};
+
+% CPU Statistical Memory Bank & Sampler
+\node[mem, right=8mm of uq, minimum width=35mm] (bank) {\textbf{Ngân hàng thống kê CPU}\\{\scriptsize $\mu_c, K_c$ (co rút $\lambda=0.1$)}\\{\scriptsize Phần bù Schur $(B_c, R_c^{\text{eff}})$}};
+\node[mem, right=8mm of uz, minimum width=35mm] (samp) {\textbf{Bộ sinh ẩn (Giai đoạn 4)}\\{\scriptsize \texttt{C4}: ghép cặp Schur $(a_s, b_s)$}\\{\scriptsize \texttt{C2}: biên độc lập $(K_{aa}^{\text{eff}}, K_{bb}^{\text{eff}})$}};
+
+% Heads
+\node[train, right=9mm of bank, minimum width=33mm] (gq) {\textbf{Bộ định tuyến $g_q(a)$}\\{\scriptsize MLP512 + Dropout 0.3}\\{\scriptsize Cosine $s=20$, \texttt{Rel-LSE}}};
+\node[train, right=9mm of samp, minimum width=33mm] (gz) {\textbf{Bộ phân lớp $g_z(b)$}\\{\scriptsize Cosine mở rộng ($s=20$)}\\{\scriptsize Dự đoán trên toàn bộ $\mathcal{S}_t$}};
+
+% Coupled loss (placed cleanly below gz)
+\node[train, below=7mm of gz, minimum width=35mm] (loss) {\textbf{Hàm mất mát ghép nối}\\{\scriptsize $\alpha\mathrm{CE}_z + \beta\mathrm{CE}_q + \gamma\mathrm{JS}(p_r, p_c A^\top)$}\\{\scriptsize Cân bằng 1:1 + Cosine LR}};
+
+% Forward arrows
+\draw[arr] (inp.east) -- ++(4mm,0) |- (f0.west);
+\draw[arr] (inp.east) -- ++(4mm,0) |- (fp.west);
+\draw[arr] (f0) -- (uq);
+\draw[arr] (fp) -- (uz);
+
+\draw[arr] (uq.east) -- (bank.west);
+\draw[arr] (uz.east) -- ++(3.5mm,0) |- ([yshift=-2.5mm]bank.west);
+\draw[arr] (bank.south) -- (samp.north);
+
+% Synthetic samples to heads
+\draw[arr] (samp.east) -- ++(4.2mm,0) |- ([yshift=-2.5mm]gq.west);
+\draw[arr] (samp.east) -- (gz.west);
+
+% Real samples bypass (above top row and below bottom row, zero overlap)
+\draw[arr] (uq.north) -- ++(0,4.5mm) -| node[pos=0.25, above, lbl] {Mẫu thật $a$ (cân bằng 1:1)} ([xshift=-5mm]gq.north);
+\draw[arr] (uz.south) -- ++(0,-6mm) -| node[pos=0.28, below, lbl] {Mẫu thật $b$ (cân bằng 1:1)} ([xshift=-20mm,yshift=-3.5mm]gz.south) |- ([yshift=-2.5mm]gz.west);
+
+% Heads to coupled loss
+\draw[arr] (gq.east) -- ++(6.5mm,0) |- (loss.east);
+\draw[arr] (gz.south) -- (loss.north);
+
+% Inference routing feedback (routes cleanly around left gap between inp and f0/fp)
+\draw[darr] ([xshift=5mm]gq.north) -- ++(0,9.5mm) -| node[pos=0.28, above, font=\scriptsize, text=oiPurple] {Suy luận không mã tác vụ: chọn $\hat{r}=\arg\max_r \ell_{\text{route}}(a)_r \rightarrow$ nạp $P_{\hat{r}}$ (2 lượt BERT)} ($(inp.east)+(7.5mm,0)$) |- ([yshift=2.5mm]fp.west);
+
+% Clean bottom legend below entire diagram
+\node[anchor=north, font=\scriptsize] at ($(current bounding box.south)+(0,-3.5mm)$) {%
+  \tikz\draw[draw=oiBlue,fill=bgBlue,rounded corners=1pt] (0,0) rectangle (3.5mm,2.5mm); Đóng băng / Bất biến \quad
+  \tikz\draw[draw=oiGreen,fill=bgGreen,rounded corners=1pt] (0,0) rectangle (3.5mm,2.5mm); Thống kê CPU ($M_{\text{raw}}=0, M_{\text{feat}}=0$) \quad
+  \tikz\draw[draw=oiOrange,fill=bgOrange,rounded corners=1pt] (0,0) rectangle (3.5mm,2.5mm); Tham số cập nhật Giai đoạn 4 \quad
+  \tikz\draw[darr] (0,1.2mm) -- (5mm,1.2mm); Luồng suy luận%
+};
+
+\end{tikzpicture}
+\end{document}

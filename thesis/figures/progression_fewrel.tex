@@ -1,0 +1,51 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{\setmainfont{Liberation Serif}}}
+\usepackage{amsmath,amssymb}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric}
+% Okabe-Ito colorblind-safe palette
+\definecolor{oiBlue}{RGB}{0,114,178}
+\definecolor{oiOrange}{RGB}{213,94,0}
+\definecolor{oiGreen}{RGB}{0,158,115}
+\definecolor{oiPurple}{RGB}{120,94,160}
+\definecolor{oiSky}{RGB}{86,180,233}
+\definecolor{oiGray}{RGB}{95,95,95}
+\definecolor{bgBlue}{RGB}{236,244,250}
+\definecolor{bgGreen}{RGB}{235,247,242}
+\definecolor{bgOrange}{RGB}{253,242,233}
+\definecolor{bgGray}{RGB}{245,245,247}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[
+  ybar,
+  width=14.6cm, height=6.4cm,
+  bar width=7.5pt,
+  enlarge x limits=0.11,
+  ymin=0, ymax=109,
+  ylabel={Độ chính xác tại $T_{10}$ (\%)},
+  xtick={1,2,3,4,5,6},
+  xticklabels={C0,C4 (gốc),C8 Ridge,+Bal+MLP,ORTH768+Reg,IDQ1536+Reg},
+  xticklabel style={font=\scriptsize},
+  ytick={0,20,40,60,80,100},
+  yticklabel style={font=\scriptsize},
+  label style={font=\footnotesize},
+  grid=major,
+  ymajorgrids=true,
+  xmajorgrids=false,
+  grid style={dashed, gray!30},
+  legend style={at={(0.5,1.03)}, anchor=south, legend columns=3, font=\scriptsize, draw=gray!50},
+  nodes near coords,
+  nodes near coords style={font=\tiny, rotate=90, anchor=west},
+  every node near coord/.append style={/pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=1}
+]
+\addplot[fill=oiBlue!85, draw=oiBlue] coordinates { (1,9.82) (2,43.83) (3,76.78) (4,82.23) (5,83.78) (6,84.53) };
+\addlegendentry{T10 Clean (\%)}
+\addplot[fill=oiOrange!85, draw=oiOrange] coordinates { (1,10.00) (2,39.38) (3,79.01) (4,83.94) (5,85.59) (6,86.36) };
+\addlegendentry{Route@10 (\%)}
+\addplot[fill=oiGreen!80, draw=oiGreen] coordinates { (1,9.82) (2,96.04) (3,95.46) (4,96.20) (5,96.56) (6,96.27) };
+\addlegendentry{Oracle@10 (\%)}
+\end{axis}
+\end{tikzpicture}
+\end{document}

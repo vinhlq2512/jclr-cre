@@ -1,0 +1,70 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{\setmainfont{Liberation Serif}}}
+\usepackage{amsmath,amssymb}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric}
+% Okabe-Ito colorblind-safe palette
+\definecolor{oiBlue}{RGB}{0,114,178}
+\definecolor{oiOrange}{RGB}{213,94,0}
+\definecolor{oiGreen}{RGB}{0,158,115}
+\definecolor{oiPurple}{RGB}{120,94,160}
+\definecolor{oiSky}{RGB}{86,180,233}
+\definecolor{oiGray}{RGB}{95,95,95}
+\definecolor{bgBlue}{RGB}{236,244,250}
+\definecolor{bgGreen}{RGB}{235,247,242}
+\definecolor{bgOrange}{RGB}{253,242,233}
+\definecolor{bgGray}{RGB}{245,245,247}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[
+  width=14.4cm, height=6.2cm,
+  xlabel={Bộ nhớ thống kê mang thông tin — InfoMem (MiB)},
+  ylabel={Độ chính xác cuối T10 Clean (\%)},
+  xmin=40, xmax=540, ymin=74, ymax=86.6,
+  xtick={50,100,150,200,250,300,350,400,450,500},
+  ytick={74,76,78,80,82,84,86},
+  grid=major,
+  grid style={dashed, gray!30},
+  tick label style={font=\scriptsize},
+  label style={font=\footnotesize},
+  legend style={at={(0.5,1.04)}, anchor=south, legend columns=2, font=\scriptsize, draw=gray!50, fill=white, /tikz/every even column/.append style={column sep=0.4cm}}
+]
+\addplot[oiBlue, very thick, mark=*, mark size=2.4pt] coordinates {
+  (100.5,82.04)
+  (160.5,83.78)
+  (370.8,84.40)
+};
+\addlegendentry{FewRel (Biên Pareto \texttt{C2}/\texttt{ORTH768})}
+
+\addplot[oiOrange, only marks, mark=square*, mark size=2.4pt] coordinates {
+  (490.8,84.44)
+  (160.5,76.78)
+};
+\addlegendentry{FewRel (\texttt{C4 IDQ1536}, \texttt{C8 Ridge})}
+
+\addplot[oiGreen, very thick, dashed, mark=triangle*, mark size=2.6pt] coordinates {
+  (80.2,76.63)
+  (185.4,75.87)
+};
+\addlegendentry{TACRED (\texttt{ORTH768}, \texttt{C2 IDQ1536} 5-seed)}
+
+\addplot[oiPurple, only marks, mark=diamond*, mark size=2.7pt] coordinates {
+  (245.4,75.98)
+};
+\addlegendentry{TACRED (\texttt{C4 IDQ1536} 5-seed)}
+
+% Clean non-overlapping annotations
+\node[font=\scriptsize, anchor=north, text=oiBlue] at (axis cs:102,81.65) {\texttt{ORTH768 C2} (82.04\%)};
+\node[font=\scriptsize, anchor=south, text=oiBlue] at (axis cs:162,84.15) {\texttt{ORTH768+Reg} (83.78\%)};
+\node[font=\scriptsize, anchor=south, text=oiBlue] at (axis cs:370.8,84.80) {\textbf{\texttt{C2 IDQ1536} (84.40\%, -24.5\% mem)}};
+\node[font=\scriptsize, anchor=north, text=oiOrange] at (axis cs:486,84.00) {\texttt{C4 IDQ1536} (84.44\%)};
+\node[font=\scriptsize, anchor=south, text=oiOrange] at (axis cs:160.5,77.15) {\texttt{C8 Ridge} (76.78\%)};
+
+\node[font=\scriptsize, anchor=north west, text=oiGreen] at (axis cs:48,76.25) {\texttt{TACRED ORTH768} (76.63\%)};
+\node[font=\scriptsize, anchor=north, text=oiGreen] at (axis cs:185.4,75.40) {\texttt{TACRED C2} (75.87\%)};
+\node[font=\scriptsize, anchor=west, text=oiPurple] at (axis cs:252,76.00) {\texttt{TACRED C4} (75.98\%, +60 MiB)};
+\end{axis}
+\end{tikzpicture}
+\end{document}
