@@ -1,0 +1,44 @@
+% !TeX program = xelatex
+% Sử dụng tùy chọn [vi,oneside] cho luận văn tiếng Việt (in một mặt).
+% Chuyển sang [vi,twoside] nếu in hai mặt có lề đối xứng.
+\documentclass[vi,oneside]{hust-master}
+\usepackage{multirow}
+\input{config}
+\hypersetup{pdftitle={\ThesisTitle},pdfauthor={\StudentName}}
+\begin{document}
+\hypersetup{pageanchor=false}
+\pagenumbering{gobble}
+\HUSTcover{0}
+\HUSTcover{1}
+\ifIncludeCorrection
+  \includepdf[pages=-]{forms/correction-signed.pdf}
+\fi
+\input{frontmatter/assignment}
+\input{frontmatter/acknowledgements-abstract}
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
+\input{frontmatter/abbreviations}
+\clearpage
+\pagenumbering{arabic}
+\hypersetup{pageanchor=true}
+\input{chapters/01-introduction}
+\input{chapters/02-background}
+\input{chapters/03-method}
+\input{chapters/04-experiments}
+\input{chapters/05-results}
+\input{chapters/06-conclusion}
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{\bibname}
+% ieeetr tạo danh mục tài liệu tham khảo đánh số theo chuẩn IEEE-style.
+% Có thể chuyển sang IEEEtran nếu phân phối TeX hỗ trợ và được yêu cầu.
+\bibliographystyle{ieeetr}
+\bibliography{references}
+\input{chapters/appendix}
+\clearpage
+\thispagestyle{empty}\null % trang trắng cuối; in bìa cuối/gáy thực hiện riêng
+\end{document}

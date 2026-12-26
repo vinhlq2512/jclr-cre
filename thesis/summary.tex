@@ -1,0 +1,23 @@
+% !TeX program = xelatex
+% Bản tóm tắt nộp lưu chiểu riêng theo mẫu Thư viện HUST (gói gọn 1 trang).
+\documentclass[vi,oneside]{hust-master}
+\input{config}
+\begin{document}
+\thispagestyle{empty}
+\begingroup\setstretch{1.08}
+\HUSTfrontheading{TÓM TẮT LUẬN VĂN THẠC SĨ}
+\noindent\textbf{Đề tài:} \ThesisTitle\par
+\noindent\textbf{Tác giả luận văn:} \StudentName\hfill\textbf{Khóa:} \Cohort\par
+\noindent\textbf{Người hướng dẫn:} \AdvisorOne; \AdvisorTwo\par
+\noindent\textbf{Từ khóa:} Trích xuất quan hệ liên tục; Tinh chỉnh prompt theo tác vụ; Học không lưu mẫu; Tái hiện không gian ẩn; Định tuyến mức quan hệ\par
+\medskip
+\noindent\textbf{Nội dung tóm tắt:}
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item \textbf{Lý do chọn đề tài:} Trong các hệ thống trích xuất tri thức thực tế, tập quan hệ ngữ nghĩa liên tục mở rộng theo thời gian, nhưng việc lưu giữ văn bản cũ thường bị hạn chế bởi quyền riêng tư, bản quyền và chi phí. Các phương pháp học liên tục trên mô hình ngôn ngữ tiền huấn luyện đối mặt với hiện tượng quên thảm họa nghiêm trọng, đặc biệt khi không có mã tác vụ tại thời điểm suy luận.
+\item \textbf{Mục tiêu, đối tượng và phạm vi nghiên cứu:} Nghiên cứu kỹ thuật tinh chỉnh prompt theo tác vụ cho bài toán trích xuất quan hệ liên tục 10 tác vụ không lưu văn bản gốc ($M_{\text{raw}}=0$) trên FewRel ($10\times 8 = 80$ quan hệ) và TACRED ($10\times 4 = 40$ quan hệ dương), sử dụng \texttt{bert-base-uncased} đóng băng $100\%$ (gồm cả embedding ký hiệu thực thể) và đánh giá tăng cường toàn cục không cần mã tác vụ.
+\item \textbf{Phương pháp nghiên cứu:} Đề xuất khung \textbf{JCLR-CRE} kết hợp ước lượng hiệp phương sai đồng thời trên cặp không gian $(q, z)$ với phép co nhất quán, lấy mẫu phần bù Schur có điều kiện, hàm mất mát ghép nối CE + phân kỳ Jensen--Shannon và hệ thống đối chứng $C_0$--$C_9$ để tách bạch đóng góp từng thành phần.
+\item \textbf{Nội dung chính và đóng góp:} (i) Thiết lập giao thức 10 tác vụ có kiểm toán rò rỉ dữ liệu (\texttt{clean\_\allowbreak marked\_\allowbreak test}, \texttt{wave\_\allowbreak compatible\_\allowbreak raw}, \texttt{entity\_\allowbreak pair\_\allowbreak overlap\_\allowbreak diagnostic}) và bộ 16 kiểm thử tự động; (ii) Khắc phục điểm nghẽn định tuyến (từ $43.83\%$ lên $84.53\%$ trên hạt giống phát triển FewRel) nhờ bộ ba thiết kế: không gian truy vấn không thiên lệch (\texttt{IDQ1536}/\texttt{ORTH768}), định tuyến mức quan hệ LogSumExp và bộ định tuyến MLP cân bằng lớp 1:1 có điều chuẩn; (iii) Trên 5 hạt giống độc lập \texttt{[2121..2521]}, mô hình đạt $84.44\% \pm 0.08\%$ (C4) và $84.40\% \pm 0.15\%$ (C2) trên FewRel, cùng $75.98\% \pm 0.40\%$ (C4) và $75.87\% \pm 0.69\%$ (C2) trên TACRED; (iv) Lý giải nguyên nhân toán học khiến \texttt{C4} hội tụ về tái hiện biên độc lập \texttt{C2} ($p=0.52$ FewRel; $p=0.74$ TACRED) trong khi \texttt{C2} tiết kiệm $24.5\%$ bộ nhớ thống kê.
+\item \textbf{Kết luận:} Trên BERT đóng băng hoàn toàn không lưu mẫu gốc, bảo toàn hình học truy vấn kết hợp định tuyến mức quan hệ cân bằng và điều chuẩn là yếu tố quyết định giúp vượt các mốc công bố trên FewRel và đạt độ ổn định cao trên TACRED.
+\end{enumerate}
+\endgroup
+\end{document}

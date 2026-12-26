@@ -1,0 +1,20 @@
+% Replace with the approved signed assignment PDF; placeholder is not an official form.
+\IfFileExists{forms/assignment-signed.pdf}{
+  \includepdf[pages=-]{forms/assignment-signed.pdf}
+}{
+\clearpage\thispagestyle{empty}
+\HUSTfrontheading{ĐỀ TÀI LUẬN VĂN}
+\noindent\textbf{Học viên:} \StudentName\par
+\noindent\textbf{Mã học viên:} \StudentID\par
+\noindent\textbf{Tên đề tài:} \ThesisTitle\par
+\vspace{0.6cm}
+\noindent [Thay trang này bằng đề tài được giao chính thức và chữ ký của cả hai giảng viên hướng dẫn.]\par
+\vspace{5cm}
+\noindent\begin{tabularx}{\textwidth}{@{}>{\centering\arraybackslash}X>{\centering\arraybackslash}X@{}}
+Giảng viên hướng dẫn 1 & Giảng viên hướng dẫn 2\\
+(Ký, ghi rõ họ tên) & (Ký, ghi rõ họ tên)\\[2.6cm]
+\AdvisorOne & \AdvisorTwo
+\end{tabularx}
+\HUSTformfooter
+\clearpage
+}

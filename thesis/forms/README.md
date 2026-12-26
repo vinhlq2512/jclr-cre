@@ -1,0 +1,3 @@
+- assignment-signed.pdf: quyết định/phiếu giao đề tài đúng mẫu của SoICT, có chữ ký của cả hai giảng viên hướng dẫn. Template tự thay thế trang placeholder khi có file này.
+- correction-signed.pdf: bản xác nhận chỉnh sửa chính thức đã ký sau bảo vệ. Bật IncludeCorrectiontrue trong config.tex khi đã có file.
+- Không dùng trang placeholder làm biểu mẫu chính thức, không tự tạo chữ ký.

@@ -1,0 +1,16 @@
+\clearpage\thispagestyle{empty}
+\HUSTfrontheading{\HUSTtext{Acknowledgements}{Lời cảm ơn}}
+\noindent Tôi xin gửi lời cảm ơn chân thành và sâu sắc đến \AdvisorOne{} và \AdvisorTwo{}, những người đã tận tình định hướng khoa học, góp ý nghiêm khắc về thiết kế thực nghiệm và tạo điều kiện thuận lợi để tôi hoàn thành luận văn thạc sĩ này. Tôi cũng xin cảm ơn quý thầy cô Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội, cùng gia đình và đồng nghiệp đã luôn đồng hành, hỗ trợ trong suốt quá trình học tập và nghiên cứu.
+\vspace{0.55cm}
+\HUSTfrontheading{\HUSTtext{Abstract}{Tóm tắt nội dung luận văn}}
+\noindent Trích xuất quan hệ liên tục không lưu mẫu gốc ($M_{\text{raw}}=0$) đặt ra thách thức lớn về hiện tượng quên thảm họa khi mô hình phải học tuần tự nhiều tác vụ mới mà không lưu văn bản quá khứ và không có mã tác vụ tại thời điểm suy luận. Theo hướng tinh chỉnh prompt theo tác vụ trên mô hình ngôn ngữ \texttt{bert-base-uncased} đóng băng $100\%$ (bao gồm cả vector biểu diễn của các ký hiệu đánh dấu thực thể \texttt{[E1]}, \texttt{[E2]}), luận văn nghiên cứu và đề xuất khung \textbf{JCLR-CRE}. Khung này lưu trữ mô-men thống kê đồng thời có co rút nhất quán trên cặp không gian truy vấn tĩnh và đặc trưng có prompt $(q, z)$, thực hiện lấy mẫu phần bù Schur có điều kiện và căn chỉnh đầu ra bằng hàm mất mát ghép nối entropy chéo kết hợp phân kỳ Jensen--Shannon. Thông qua chẩn đoán cơ chế trên chuỗi 10 tác vụ, luận văn xác định điểm nghẽn chủ yếu nằm ở bộ định tuyến truy vấn chứ không phải bộ phân lớp có prompt (độ chính xác Oracle vượt $95\%$), từ đó xây dựng bộ ba thiết kế gồm không gian truy vấn không thiên lệch (\texttt{IDQ1536} hoặc \texttt{ORTH768}), định tuyến mức quan hệ LogSumExp và bộ định tuyến MLP cân bằng lớp 1:1 có điều chuẩn. Đánh giá trên 5 hạt giống độc lập (\texttt{[2121..2521]}) với kiểm toán rò rỉ dữ liệu nghiêm ngặt cho thấy JCLR-CRE đạt $84.44\% \pm 0.08\%$ (C4) và $84.40\% \pm 0.15\%$ (C2) trên FewRel ($10\times 8$), cùng $75.98\% \pm 0.40\%$ (C4) và $75.87\% \pm 0.69\%$ (C2) trên TACRED ($10\times 4$). Đáng chú ý, kiểm định ghép cặp khẳng định tái hiện đồng thời (C4) không khác biệt có ý nghĩa thống kê so với tái hiện biên độc lập (C2) ($p=0.52$ trên FewRel; $p=0.74$ trên TACRED), trong khi C2 giảm $24.5\%$ bộ nhớ thống kê, làm rõ vai trò quyết định của hình học truy vấn và định tuyến cân bằng.
+\vspace{0.55cm}
+\begin{flushright}
+\begin{minipage}{5.7cm}\centering
+HỌC VIÊN\\
+{\small Ký và ghi rõ họ tên}\\[1.1cm]
+\StudentName
+\end{minipage}
+\end{flushright}
+\HUSTformfooter
+\clearpage
