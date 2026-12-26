@@ -1,6 +1,6 @@
 # JCLR-CRE — Locked Track B (10-Task) Benchmark Protocol
 
-- **Source precedence:** Explicit user constraints (`Owner Decision 2026-12-01`) > Locked Track B Protocol (this document) > Replacement Research Specs (`docs/research/jclr/references/`) > Proposed engineering defaults.
+- **Source precedence:** Explicit user constraints (`Owner Decision 2026-12-01`) > Locked Track B Protocol (this document) > Replacement Research Specs (`docs/references/`) > Proposed engineering defaults.
 - **Machine-readable manifest:** [protocol_track_b_manifest.json](./protocol_track_b_manifest.json)
 - **Leakage audit report:** [DATA_LEAKAGE_AUDIT.md](./DATA_LEAKAGE_AUDIT.md)
 - **Status:** `LOCKED_FOR_CPU_AND_I02_SMOKE` (multi-seed Phase 3 remains gated on Phase 1–2 `C4 vs C2/C5/C3` verification).
@@ -9,14 +9,14 @@
 
 ## 1. Track Isolation Rule
 
-Existing **Track A** (`FewRel 8×10 5-shot`, `TACRED 41-rel 5-shot`, `data/protocol_v1/`, `configs/dynatree_cre/`, `experiments/registry.yaml`) is **100% preserved untouched**. All JCLR-CRE 10-task configs live under `configs/jclr/track_b/` and log strictly into [experiments/jclr_registry.yaml](../../../experiments/jclr_registry.yaml).
+Existing **Track A** (`FewRel 8×10 5-shot`, `TACRED 41-rel 5-shot`, `data/protocol_v1/`, `configs/dynatree_cre/`, [experiments/registry.yaml](./references/monorepo/experiments/registry.yaml) snapshot from the original monorepo) is **100% preserved untouched**. All JCLR-CRE 10-task configs live under `configs/track_b/` and log strictly into [experiments/jclr_registry.yaml](../experiments/jclr_registry.yaml).
 
 ---
 
 ## 2. Locked Benchmark Splits & Mask Protocols
 
 ### 2.1 FewRel 10-Task (`10 × 8 = 80` relations)
-- **Source:** `paper-reproductions/WAVE-CRE/datasets/data_with_marker.json` (`80 × 700 = 56,000`), `id2rel.json` (`80`).
+- **Source:** `datasets/data_with_marker.json` (`80 × 700 = 56,000`), `datasets/id2rel.json` (`80`).
 - **Partition (`seed=2021`):** `420 train / 140 val / 140 test` per relation (`33,600 / 11,200 / 11,200`).
 - **Nested 100-shot subset:** Deterministic `100` samples/relation (`8,000` train total) controlled by independent `subset` RNG stream (explicitly labeled *not* a published standard 10-task benchmark).
 - **Three Immutable Pre-Training Evaluation Protocols:**
@@ -26,7 +26,7 @@ Existing **Track A** (`FewRel 8×10 5-shot`, `TACRED 41-rel 5-shot`, `data/proto
 - **Clean Validation Mask (`is_clean_val`):** Excludes exact marked overlap with `train`. Normalized sentence-only duplicates are tracked as diagnostics without inflating confirmed leakage claims.
 
 ### 2.2 TACRED 10-Task (`10 × 4 = 40` positive relations, `no_relation` excluded)
-- **Source:** `paper-reproductions/WAVE-CRE/datasets/data_with_marker_tacred.json` (`40` positive relations, `16,322` total), `id2rel_tacred.json` (`40`, explicitly excluding `per:country_of_death` relative to Track A's `41`-class list).
+- **Source:** `datasets/data_with_marker_tacred.json` (`40` positive relations, `16,322` total), `datasets/id2rel_tacred.json` (`40`, explicitly excluding `per:country_of_death` relative to Track A's `41`-class list).
 - **Test Split Protocol:**
   - `wave_cap41` (**Default WAVE-compatible split**): faithfully preserves `WAVE-CRE/dataloaders/sampler.py:141` (`count <= 40`), producing `41` test rows on `19` high-frequency classes (`1,259` test total at `seed=2021`).
   - `corrected_cap40`: available only under an explicit distinct `tacred_test_protocol="corrected_cap40"` manifest ID; never mixed with `wave_cap41`.

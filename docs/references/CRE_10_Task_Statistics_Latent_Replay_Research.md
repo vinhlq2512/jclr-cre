@@ -15,12 +15,12 @@ On Track A (`FewRel 8×10 5-shot`, `TACRED 41-rel 5-shot`), DynaTree-CRE (`C-COR
 ### §1.5 Audited Track B 10-Task Benchmark Realities (`FewRel` & `TACRED`)
 Based on primary Continual Relation Extraction (CRE) literature (`WAVE-CRE`, `WAVE++`, `CPL`, `EoE`) and direct local disk inspection of `paper-reproductions/WAVE-CRE/dataloaders/sampler.py`:
 - **FewRel 10-Task (`10 × 8 = 80` distinct relations):**
-  - Source file `paper-reproductions/WAVE-CRE/datasets/data_with_marker.json` contains `80` relations × `700` samples = `56,000` samples.
+  - Source file `datasets/data_with_marker.json` contains `80` relations × `700` samples = `56,000` samples.
   - WAVE-compatible partition creates disjoint 10 tasks of 8 relations with **`420` train / `140` val / `140` test** per relation (`33,600 / 11,200 / 11,200`).
   - **Audited Leakage Finding (`seed=2021`):** Exact marked-token string duplicates exist (`train ∩ val = 10`, `train ∩ test = 6`, `val ∩ test = 1`), alongside normalized plain-text duplicates (`436 / 426 / 146`). Therefore Track B requires immutable pre-training evaluation masks separating `wave_compatible_raw` (benchmark parity) and `clean_marked_test` (primary internal JCLR comparator) without mislabeling every plain-text duplicate as confirmed leakage.
   - **100-Shot Subset:** Nested `100` training samples/relation (`8,000` total) decoupled from task-order RNG, explicitly noted as **not** a standard published 10-task benchmark.
 - **TACRED 10-Task (`10 × 4 = 40` positive relations):**
-  - Source file `paper-reproductions/WAVE-CRE/datasets/data_with_marker_tacred.json` contains `40` positive relations (`16,322` total), excluding `no_relation` and excluding `per:country_of_death` (present in Track A's `41`-class list).
+  - Source file `datasets/data_with_marker_tacred.json` contains `40` positive relations (`16,322` total), excluding `no_relation` and excluding `per:country_of_death` (present in Track A's `41`-class list).
   - **Audited `WAVE-CRE/dataloaders/sampler.py:140-148` Findings:**
     1. `val_dataset = []` (no official validation partition in WAVE-CRE's TACRED split). Under Owner Decision `ADR-003`, JCLR Track B carves a deterministic stratified `10%` validation split exclusively from `D_t.train` (`>=1` train sample kept, nonempty val when `N_c >= 2`) for current-task tuning only.
     2. Test partition loop uses `count <= 40` before increment, yielding **`41` test samples on `19` high-frequency classes** (`1,259` test total at `seed=2021`). Preserve as `wave_compatible_raw` (`cap-41`) and isolate any `cap-40` correction under a separate protocol ID.

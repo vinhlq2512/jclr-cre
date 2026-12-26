@@ -1,6 +1,6 @@
 # JCLR-CRE — Controlled Experiment Plan (`C0–C9` & Stage Gates)
 
-- **Benchmark Family:** `Track B (10-task)` (`FewRel 10×8=80`, `TACRED 10×4=40 positive`), strictly isolated from `Track A` and logged to [experiments/jclr_registry.yaml](../../../experiments/jclr_registry.yaml).
+- **Benchmark Family:** `Track B (10-task)` (`FewRel 10×8=80`, `TACRED 10×4=40 positive`), strictly isolated from `Track A` and logged to [experiments/jclr_registry.yaml](../experiments/jclr_registry.yaml).
 - **Execution Gate:** All real-data GPU runs require prior completion of Gate 0 (`U01–U19`, `I01`, Track B manifest & leakage masks), `ADR-001..005` reconciliation ([JCLR_DECISIONS.md](./JCLR_DECISIONS.md)), `I02` real `T1/T2` FewRel capped-100-shot smoke (`seed=2021`), and `I03` Colab T4 smoke.
 
 ---

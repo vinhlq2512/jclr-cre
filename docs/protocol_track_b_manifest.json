@@ -45,9 +45,9 @@
   },
   "datasets": {
     "fewrel_10task": {
-      "data_file": "paper-reproductions/WAVE-CRE/datasets/data_with_marker.json",
+      "data_file": "datasets/data_with_marker.json",
       "data_sha256": "2f781b172761ee1f2afb554e6a82c8e8fbd4ef17e8ad90c072c438a2500a062f",
-      "relation_file": "paper-reproductions/WAVE-CRE/datasets/id2rel.json",
+      "relation_file": "datasets/id2rel.json",
       "relation_sha256": "157dcfe66976f72b2b2954629c73367c7659279bf4fc6a56551829f3475f2c4b",
       "num_tasks": 10,
       "relations_per_task": 8,
@@ -296,9 +296,9 @@
       }
     },
     "tacred_10task": {
-      "data_file": "paper-reproductions/WAVE-CRE/datasets/data_with_marker_tacred.json",
+      "data_file": "datasets/data_with_marker_tacred.json",
       "data_sha256": "9c8a1531b78b4db82e3f0643bbb663edc69081cab99ace3fe00b31173d3530c0",
-      "relation_file": "paper-reproductions/WAVE-CRE/datasets/id2rel_tacred.json",
+      "relation_file": "datasets/id2rel_tacred.json",
       "relation_sha256": "210e28cffc307fad96e40c7b81cb2da2f890459ea99268aa4bb465b3eb01f20d",
       "num_tasks": 10,
       "relations_per_task": 4,

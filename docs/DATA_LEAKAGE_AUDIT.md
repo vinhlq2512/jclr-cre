@@ -1,6 +1,6 @@
 # JCLR-CRE — Track B Data Leakage & Split Integrity Audit (`seed=2021`)
 
-- **Audited Command Output Source:** `.venv/bin/python` inspection over `paper-reproductions/WAVE-CRE/datasets/{data_with_marker.json, data_with_marker_tacred.json}` via `src/dynatree_cre/jclr/data_track_b.py` (`ADR-003`).
+- **Audited Command Output Source:** `.venv/bin/python` inspection over `datasets/{data_with_marker.json, data_with_marker_tacred.json}` via `src/jclr_cre/data_track_b.py` (`ADR-003`).
 - **Machine-Readable Manifest:** [protocol_track_b_manifest.json](./protocol_track_b_manifest.json)
 
 ---

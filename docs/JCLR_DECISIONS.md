@@ -8,7 +8,7 @@
 - **Initial Observation:** The two external references (`CRE_10_Task_Statistics_Latent_Replay_Research.md`, `Task-Agnostic Inference Routing.txt`) and the saved prompt file (`JCLR_CRE_Implementation_Agent_Prompt.md`) did not exist on disk in Phase 0.
 - **Resolution Actions Taken (`2026-12-02`):**
   1. Extracted [JCLR_CRE_Implementation_Agent_Prompt.md](./JCLR_CRE_Implementation_Agent_Prompt.md) verbatim (`40,341` chars) from the recorded user session input.
-  2. Under **Owner Decision Option 2**, synthesized [Task-Agnostic Inference Routing.txt](./references/Task-Agnostic%20Inference%20Routing.txt) strictly from verified local DynaTree-CRE / TAPTA specifications ([METHOD_SPEC.md](../methods/dynatree-cre/METHOD_SPEC.md), [MATHEMATICAL_FORMULATION.md](../methods/dynatree-cre/MATHEMATICAL_FORMULATION.md), [RD-008](../decisions/RD-008-task-agnostic-hierarchical-soft-routing.md), [M9_8_COMBINATION.md](../m9/M9_8_COMBINATION.md)).
+  2. Under **Owner Decision Option 2**, synthesized [Task-Agnostic Inference Routing.txt](./references/Task-Agnostic%20Inference%20Routing.txt) strictly from verified local DynaTree-CRE / TAPTA specifications ([METHOD_SPEC.md](./references/monorepo/docs/research/methods/dynatree-cre/METHOD_SPEC.md), [MATHEMATICAL_FORMULATION.md](./references/monorepo/docs/research/methods/dynatree-cre/MATHEMATICAL_FORMULATION.md), [RD-008](./references/monorepo/docs/research/decisions/RD-008-task-agnostic-hierarchical-soft-routing.md), [M9_8_COMBINATION.md](./references/monorepo/docs/research/m9/M9_8_COMBINATION.md)).
   3. Under **Owner Decision Option 2**, authored [CRE_10_Task_Statistics_Latent_Replay_Research.md](./references/CRE_10_Task_Statistics_Latent_Replay_Research.md) backed by verified local WAVE-CRE code (`paper-reproductions/WAVE-CRE/`) and primary-source web searches (`WAVE++`, `HiDe-Prompt`, `SLCA`, `EoE`, `AGR`, `FeCAM`, `AdaGauss`).
   4. **Cross-Check Summary Against `§1.5, §2.4, §3, §4.1, §5, §6` & Material Conflicts Resolved:**
      - **Sequence length conflict:** Master Prompt §6 illustrative config showed `max_seq_len: 128` while Track B `ADR-003` + `WAVE-CRE` specify `256`. **Resolved:** Locked `max_seq_len: 256` across all Track B JCLR YAML configs while preserving `128` on untouched Track A configs.
@@ -21,12 +21,12 @@
 
 ## ADR-002 — Preserve Uncommitted / Historical M9.8 Results & Track A Isolation (`APPROVED`)
 - **Decision:** All Track A (`FewRel 8×10 5-shot`, `TACRED 41-rel 5-shot`) code, `data/protocol_v1/`, `configs/dynatree_cre/`, `experiments/registry.yaml`, and M9.0–M9.8 artifacts (`130cdb6`) are **100% preserved untouched**.
-- **Isolation Layout:**
-  - Source: `src/dynatree_cre/jclr/`
-  - Configs: `configs/jclr/track_b/`
-  - Tests: `tests/dynatree_cre/jclr/`
-  - Docs: `docs/research/jclr/`
-  - Isolated Experiment Registry: [experiments/jclr_registry.yaml](../../../experiments/jclr_registry.yaml) & [JCLR_EXPERIMENT_REGISTRY.md](./JCLR_EXPERIMENT_REGISTRY.md).
+- **Isolation Layout (standalone repo paths):**
+  - Source: `src/jclr_cre/`
+  - Configs: `configs/track_b/`
+  - Tests: `tests/`
+  - Docs: `docs/`
+  - Isolated Experiment Registry: [experiments/jclr_registry.yaml](../experiments/jclr_registry.yaml) & [JCLR_EXPERIMENT_REGISTRY.md](./JCLR_EXPERIMENT_REGISTRY.md).
 
 ---
 

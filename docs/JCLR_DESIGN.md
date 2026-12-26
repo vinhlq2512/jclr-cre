@@ -1,6 +1,6 @@
 # JCLR-CRE — Method Architecture & Mathematical Contract (Phase 0 Draft)
 
-- **Mapping rule:** Integrated inside the existing repository under `src/dynatree_cre/jclr/` (zero parallel top-level frameworks; directly reuses `StableQueryEncoder` and flat prompt/expandable classifier patterns from `src/dynatree_cre/`).
+- **Mapping rule:** Standalone package under `src/jclr_cre/` (originally implemented under `src/dynatree_cre/jclr/` in the monorepo; directly reuses `StableQueryEncoder` and flat prompt/expandable classifier patterns).
 - **Spec status:** Reconciled against replacement primary-source specs in [CRE_10_Task_Statistics_Latent_Replay_Research.md](./references/CRE_10_Task_Statistics_Latent_Replay_Research.md) and [Task-Agnostic Inference Routing.txt](./references/Task-Agnostic%20Inference%20Routing.txt) (`ADR-001`, `2026-12-02`).
 
 ---
@@ -13,7 +13,7 @@ For an input sequence $x$ with entity markers `[E1]..[/E1]` and `[E2]..[/E2]` (T
 |---|---|---|---|
 | Stationary Query Encoder $f_0$ | `RepresentationExtractor.encode_query` (wraps `StableQueryEncoder.encode_query`) | $q = f_0(x) \in \mathbb{R}^{d_q}$, $d_q = 2 d_{\text{hidden}}$ (`1536` BERT-base, `64` synthetic) | 100% frozen, `eval()`, `torch.no_grad()` |
 | Prompted Encoder $f(\cdot, P_r)$ | `RepresentationExtractor.encode_prompted` (wraps `StableQueryEncoder.forward_prompted`) | $z = f(x, P_r) \in \mathbb{R}^{d_z}$, $d_z = 2 d_{\text{hidden}}$ (`1536` BERT-base, `64` synthetic) | Backbone frozen (`eval()`); grads flow ONLY to active `P_r` on real batches |
-| Frozen Global Projections | `FrozenProjection` (`src/dynatree_cre/jclr/projection.py`) | $U_q \in \mathbb{R}^{d_q \times p_q}$, $U_z \in \mathbb{R}^{d_z \times p_z}$, offsets $m_{q0}, m_{z0}$; $a = U_q^\top (q - m_{q0}) \in \mathbb{R}^{p_q}$, $b = U_z^\top (z - m_{z0}) \in \mathbb{R}^{p_z}$. Default $p_q = p_z = 64$ (controls: `128`, uncompressed `d`) | Fit **once on $T_1$ train** (after warmup) or seeded orthonormal QR; immutable afterwards with SHA-256 fingerprint |
+| Frozen Global Projections | `FrozenProjection` (`src/jclr_cre/projection.py`) | $U_q \in \mathbb{R}^{d_q \times p_q}$, $U_z \in \mathbb{R}^{d_z \times p_z}$, offsets $m_{q0}, m_{z0}$; $a = U_q^\top (q - m_{q0}) \in \mathbb{R}^{p_q}$, $b = U_z^\top (z - m_{z0}) \in \mathbb{R}^{p_z}$. Default $p_q = p_z = 64$ (controls: `128`, uncompressed `d`) | Fit **once on $T_1$ train** (after warmup) or seeded orthonormal QR; immutable afterwards with SHA-256 fingerprint |
 | Flat Task Router $g_q(a)$ | `JCLRTaskRouter` / linear-or-cosine head | Output logits $\in \mathbb{R}^{R_{\le t}}$ over **seen route IDs**; $p_r = \text{softmax}(g_q(a))$ | Trained on real $a$ + synthetic $a_s$; no ground-truth `task_id` at inference |
 | Unified Relation Classifier $g_z(b)$ | `ExpandableCosineClassifier` or linear head in $p_z$ | Output logits $\in \mathbb{R}^{C_{\le t}}$ over **all seen relations**; $p_c = \text{softmax}(g_z(b))$ | Trained on real $b$ + synthetic $b_s$; primary inference uses argmax over all seen relations |
 | Prompt Policy (MVP) | Flat per-route prompt (tree disabled: `tree: false`) | Assigned task route prompt used during supervised task-$t$ training & pair extraction; completed prompts **frozen** | Predicted route vs assigned route mismatch explicitly measured in diagnostics |
@@ -57,15 +57,15 @@ $$\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{real}} + \rho\,\mathcal{L}_{\t
 
 ---
 
-## 4. Target Module Mapping (`src/dynatree_cre/jclr/`)
+## 4. Target Module Mapping (`src/jclr_cre/`)
 
 | File | Responsibility | Status |
 |---|---|---|
-| `src/dynatree_cre/jclr/__init__.py` | Public JCLR API exports | Planned |
-| `src/dynatree_cre/jclr/projection.py` | `FrozenProjection` (T1 PCA / seeded orthonormal, hash verification) | Phase 1 minimal core |
-| `src/dynatree_cre/jclr/statistics.py` | `JointStatsEstimator`, coherent shrinkage, Schur complement `(B, R)`, PSD checks | Phase 1 minimal core |
-| `src/dynatree_cre/jclr/memory.py` | `StatisticalMemoryBank` (CPU-side storage, byte accounting, forbidden-key guard, serialization) | Phase 1 minimal core |
-| `src/dynatree_cre/jclr/sampler.py` | `ConditionalLatentSampler` (`paired_conditional`, `independent_marginal`, `shuffled_within_class`) | Phase 1 minimal core |
-| `src/dynatree_cre/jclr/losses.py` | `RoutingClassifierAlignmentLoss` (FP32 stable CE + JS + optional detach) | Phase 1 minimal core |
-| `src/dynatree_cre/jclr/model.py` | `RepresentationExtractor`, flat `JCLRTaskRouter`, global classifier wrapper | Phase 2 (after U01–U11) |
-| `src/dynatree_cre/jclr/trainer.py` | `JCLRTrainer` 6-phase `T1..T10` state machine + atomic resume | Phase 2 (after U01–U20) |
+| `src/jclr_cre/__init__.py` | Public JCLR API exports | Planned |
+| `src/jclr_cre/projection.py` | `FrozenProjection` (T1 PCA / seeded orthonormal, hash verification) | Phase 1 minimal core |
+| `src/jclr_cre/statistics.py` | `JointStatsEstimator`, coherent shrinkage, Schur complement `(B, R)`, PSD checks | Phase 1 minimal core |
+| `src/jclr_cre/memory.py` | `StatisticalMemoryBank` (CPU-side storage, byte accounting, forbidden-key guard, serialization) | Phase 1 minimal core |
+| `src/jclr_cre/sampler.py` | `ConditionalLatentSampler` (`paired_conditional`, `independent_marginal`, `shuffled_within_class`) | Phase 1 minimal core |
+| `src/jclr_cre/losses.py` | `RoutingClassifierAlignmentLoss` (FP32 stable CE + JS + optional detach) | Phase 1 minimal core |
+| `src/jclr_cre/model.py` | `RepresentationExtractor`, flat `JCLRTaskRouter`, global classifier wrapper | Phase 2 (after U01–U11) |
+| `src/jclr_cre/trainer.py` | `JCLRTrainer` 6-phase `T1..T10` state machine + atomic resume | Phase 2 (after U01–U20) |

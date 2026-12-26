@@ -22,15 +22,15 @@
 
 ## 2. Key Code, Config & Registry Paths
 
-- **Core Implementation:** `src/dynatree_cre/jclr/{__init__,data_track_b,projection,statistics,memory,sampler,losses,metrics,model,trainer}.py`
-- **CLI Entrypoint:** [experiments/run_jclr_cre.py](../../../experiments/run_jclr_cre.py)
-- **Isolated Registry:** [experiments/jclr_registry.yaml](../../../experiments/jclr_registry.yaml) · [JCLR_EXPERIMENT_REGISTRY.md](./JCLR_EXPERIMENT_REGISTRY.md)
-- **Configs (`12` YAML files, `max_seq_len=256`, `clean_marked_test`):** `configs/jclr/track_b/jclr_c{0..9}_fewrel_10task_seed2021.yaml`, `jclr_c4_fewrel_100shot_seed2021.yaml`, `jclr_c4_tacred_100shot_seed2021.yaml`
-- **Test Suite (`16` JCLR tests):** `tests/dynatree_cre/jclr/test_{statistics,sampler,losses,protocol,inference,resume}.py`
+- **Core Implementation:** `src/jclr_cre/{__init__,data_track_b,projection,statistics,memory,sampler,losses,metrics,model,trainer}.py`
+- **CLI Entrypoint:** [experiments/run_jclr_cre.py](../experiments/run_jclr_cre.py)
+- **Isolated Registry:** [experiments/jclr_registry.yaml](../experiments/jclr_registry.yaml) · [JCLR_EXPERIMENT_REGISTRY.md](./JCLR_EXPERIMENT_REGISTRY.md)
+- **Configs (`max_seq_len=256`, `clean_marked_test`):** `configs/track_b/jclr_c{0..9}_fewrel_10task_seed2021.yaml`, `jclr_c4_fewrel_100shot_seed2021.yaml`, `jclr_c4_tacred_100shot_seed2021.yaml` (plus optimal `idq1536_opt` / `orth768_opt` configs)
+- **Test Suite (`16` JCLR tests):** `tests/test_{statistics,sampler,losses,protocol,inference,resume}.py`
 
 ## 3. Verified Commands & Results
 
-- `.venv/bin/pytest tests/dynatree_cre/jclr -v` -> **`16 passed in 3.95s`** (`U01–U19`, `I01`, `C0–C9`, `ADR-003/004`).
+- `pytest -v` (standalone repo path; originally `.venv/bin/pytest tests/dynatree_cre/jclr -v`) -> **`16 passed in 3.95s`** (`U01–U19`, `I01`, `C0–C9`, `ADR-003/004`).
 - `.venv/bin/pytest tests/dynatree_cre -q` -> **`109 passed in 14.06s`** (`93` Track A + `16` JCLR tests).
 - `.venv/bin/python experiments/run_jclr_cre.py --help` -> exited `0`.
 

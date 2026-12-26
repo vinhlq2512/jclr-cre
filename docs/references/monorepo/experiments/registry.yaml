@@ -1,0 +1,1227 @@
+# Experiment Registry for Continual Relation Extraction
+# Defines benchmark runs, baselines, configurations, metrics, and artifact pointers.
+
+experiments:
+  - id: "E001"
+    title: "Baseline B0: Sequential Fine-Tuning"
+    method: "sequential_ft"
+    baseline_role: "lower_bound"
+    execution_mode: "real_bert_mps"
+    note: "Official baseline execution using genuine BERT-base-uncased weights on Apple Silicon MPS."
+    status: "completed_real"
+    date: "2026-10-08"
+    git_commit: "4d648ab79b7f3217b65b98de6065fb8496f2c7e1"
+    
+    benchmark:
+      dataset: "FewRel Track A"
+      num_tasks: 8
+      relations_per_task: 10
+      total_relations: 80
+      train_shot: 5
+      val_shot: 5
+      seed: 2021
+      backbone: "bert-base-uncased"
+      max_seq_length: 128
+      device: "mps"
+
+    purity_boundary:
+      memory_budget: 0
+      replay_buffer: false
+      prototypes_enabled: false
+      tree_hierarchy_enabled: false
+      prompt_tuning_enabled: false
+      routing_network_enabled: false
+      knowledge_distillation_enabled: false
+      regularizers: []
+
+    results:
+      final_average_accuracy: 0.08764492753623189
+      final_macro_f1: 0.09690758814334605
+      average_incremental_accuracy: 0.18984640269151135
+      average_forgetting: 0.3362111801242236
+      backward_transfer: -0.3362111801242236
+      most_forgotten_task:
+        task_id: 0
+        task_name: "T1"
+        initial_score: 0.4144927536231884
+        final_score: 0.0
+        forgetting: 0.4144927536231884
+
+    validation:
+      dod_validator: "experiments/validate_b0_results.py"
+      checks_passed: 8
+      total_checks: 8
+      status: "PASSED"
+
+    artifacts:
+      config_path: "configs/b0_sequential_ft_fewrel_5shot_seed2021.json"
+      task_order_path: "dataset-pipelines/continual-relation-extraction/task-orders/fewrel/order_seed_2021.json"
+      results_dir: "results/fewrel/5shot/B0_sequential_ft/seed_2021"
+      performance_matrix_csv: "results/fewrel/5shot/B0_sequential_ft/seed_2021/performance_matrix.csv"
+      performance_matrix_json: "results/fewrel/5shot/B0_sequential_ft/seed_2021/performance_matrix.json"
+      metrics_log: "results/fewrel/5shot/B0_sequential_ft/seed_2021/metrics.jsonl"
+      summary: "results/fewrel/5shot/B0_sequential_ft/seed_2021/summary.json"
+      conclusion: "results/fewrel/5shot/B0_sequential_ft/seed_2021/conclusion.md"
+      checkpoints_dir: "results/fewrel/5shot/B0_sequential_ft/seed_2021/checkpoints"
+      plot_accuracy: "results/fewrel/5shot/B0_sequential_ft/seed_2021/plots/accuracy_over_tasks.png"
+      plot_forgetting: "results/fewrel/5shot/B0_sequential_ft/seed_2021/plots/forgetting_curve.png"
+      plot_accuracy_svg: "results/fewrel/5shot/B0_sequential_ft/seed_2021/plots/accuracy_over_tasks.svg"
+      plot_forgetting_svg: "results/fewrel/5shot/B0_sequential_ft/seed_2021/plots/forgetting_curve.svg"
+      dashboard_html: "results/fewrel/5shot/B0_sequential_ft/seed_2021/dashboard.html"
+
+  - id: "E002"
+    title: "Upper Bound: Joint Training (Multitask)"
+    method: "joint_training"
+    baseline_role: "upper_bound"
+    execution_mode: "real_bert_mps"
+    note: "Official Upper Bound benchmark where all 80 relations are learned jointly in a single training session on Apple Silicon MPS."
+    status: "completed_real"
+    date: "2026-10-08"
+
+    benchmark:
+      dataset: "FewRel Track A"
+      num_tasks: 8
+      relations_per_task: 10
+      total_relations: 80
+      train_shot: 5
+      val_shot: 5
+      seed: 2021
+      backbone: "bert-base-uncased"
+      max_seq_length: 128
+      device: "mps"
+
+    results:
+      overall_test_accuracy: 0.5211594202898551
+      overall_test_macro_f1: 0.4861832725322632
+      best_val_epoch: 15
+      best_val_accuracy: 0.5325
+      accuracy_gain_over_b0: 0.4335144927536232
+      macro_f1_gain_over_b0: 0.38927568438891713
+
+    artifacts:
+      config_path: "configs/upper_bound_joint_fewrel_5shot_seed2021.json"
+      task_order_path: "dataset-pipelines/continual-relation-extraction/task-orders/fewrel/order_seed_2021.json"
+      results_dir: "results/fewrel/5shot/Upper_Bound_joint/seed_2021"
+      summary: "results/fewrel/5shot/Upper_Bound_joint/seed_2021/summary.json"
+      per_task_breakdown_csv: "results/fewrel/5shot/Upper_Bound_joint/seed_2021/per_task_breakdown.csv"
+      per_task_breakdown_json: "results/fewrel/5shot/Upper_Bound_joint/seed_2021/per_task_breakdown.json"
+      best_checkpoint: "results/fewrel/5shot/Upper_Bound_joint/seed_2021/best_model.pt"
+      training_log: "results/fewrel/5shot/Upper_Bound_joint/seed_2021/training_log.jsonl"
+      conclusion: "results/fewrel/5shot/Upper_Bound_joint/seed_2021/conclusion.md"
+
+  - id: "E003"
+    title: "Baseline: Frozen BERT + Linear Head (Sequential Probing)"
+    method: "frozen_bert_linear_head"
+    baseline_role: "representation_probing"
+    execution_mode: "real_bert_mps"
+    note: "Diagnostic baseline isolating classifier interference from representation drift with 100% frozen BERT encoder and sequentially learned linear head on Apple Silicon MPS."
+    status: "completed_real"
+    date: "2026-10-09"
+
+    benchmark:
+      dataset: "FewRel Track A"
+      num_tasks: 8
+      relations_per_task: 10
+      total_relations: 80
+      train_shot: 5
+      val_shot: 5
+      seed: 2021
+      backbone: "bert-base-uncased"
+      max_seq_length: 128
+      device: "mps"
+
+    purity_boundary:
+      backbone_frozen: true
+      memory_budget: 0
+      replay_buffer: false
+      prototypes_enabled: false
+      tree_hierarchy_enabled: false
+      prompt_tuning_enabled: false
+      routing_network_enabled: false
+      knowledge_distillation_enabled: false
+      regularizers: []
+
+    results:
+      final_average_accuracy: 0.10331521739130435
+      final_macro_f1: 0.10555208336338957
+      average_incremental_accuracy: 0.299599788647343
+      average_forgetting: 0.8627329192546583
+      backward_transfer: -0.8627329192546583
+      most_forgotten_task:
+        task_id: 3
+        task_name: "T4"
+        initial_score: 0.923768115942029
+        final_score: 0.0
+        forgetting: 0.923768115942029
+
+    validation:
+      dod_validator: "experiments/validate_frozen_bert_results.py"
+      checks_passed: 8
+      total_checks: 8
+      status: "PASSED"
+
+    artifacts:
+      config_path: "configs/frozen_bert_linear_head_fewrel_5shot_seed2021.json"
+      task_order_path: "dataset-pipelines/continual-relation-extraction/task-orders/fewrel/order_seed_2021.json"
+      results_dir: "results/fewrel/5shot/Frozen_BERT_linear_head/seed_2021"
+      performance_matrix_csv: "results/fewrel/5shot/Frozen_BERT_linear_head/seed_2021/performance_matrix.csv"
+      performance_matrix_json: "results/fewrel/5shot/Frozen_BERT_linear_head/seed_2021/performance_matrix.json"
+      metrics_log: "results/fewrel/5shot/Frozen_BERT_linear_head/seed_2021/metrics.jsonl"
+      summary: "results/fewrel/5shot/Frozen_BERT_linear_head/seed_2021/summary.json"
+      conclusion: "results/fewrel/5shot/Frozen_BERT_linear_head/seed_2021/conclusion.md"
+      checkpoints_dir: "results/fewrel/5shot/Frozen_BERT_linear_head/seed_2021/checkpoints"
+      plot_accuracy: "results/fewrel/5shot/Frozen_BERT_linear_head/seed_2021/plots/accuracy_over_tasks.png"
+      plot_forgetting: "results/fewrel/5shot/Frozen_BERT_linear_head/seed_2021/plots/forgetting_curve.png"
+      plot_accuracy_svg: "results/fewrel/5shot/Frozen_BERT_linear_head/seed_2021/plots/accuracy_over_tasks.svg"
+      plot_forgetting_svg: "results/fewrel/5shot/Frozen_BERT_linear_head/seed_2021/plots/forgetting_curve.svg"
+      dashboard_html: "results/fewrel/5shot/Frozen_BERT_linear_head/seed_2021/dashboard.html"
+
+  - id: "E004"
+    title: "Baseline: Frozen BERT + Nearest Prototype (Cosine NCM)"
+    method: "frozen_bert_nearest_prototype"
+    baseline_role: "non_parametric_probing"
+    execution_mode: "real_bert_mps"
+    note: "Diagnostic baseline evaluating non-parametric cosine nearest centroid classification on top of frozen BERT representations across 8 tasks on Apple Silicon MPS."
+    status: "completed_real"
+    date: "2026-10-10"
+
+    benchmark:
+      dataset: "FewRel Track A"
+      num_tasks: 8
+      relations_per_task: 10
+      total_relations: 80
+      train_shot: 5
+      val_shot: 5
+      seed: 2021
+      backbone: "bert-base-uncased"
+      max_seq_length: 128
+      device: "mps"
+
+    purity_boundary:
+      backbone_frozen: true
+      classifier_type: "nearest_prototype"
+      metric: "cosine"
+      memory_budget: 0
+      replay_buffer: false
+      prototypes_enabled: true
+      tree_hierarchy_enabled: false
+      prompt_tuning_enabled: false
+      routing_network_enabled: false
+      knowledge_distillation_enabled: false
+      regularizers: []
+
+    results:
+      final_average_accuracy: 0.596286231884058
+      final_macro_f1: 0.6935135329162144
+      average_incremental_accuracy: 0.7063085964458248
+      average_forgetting: 0.10451345755693582
+      backward_transfer: -0.10451345755693582
+      most_forgotten_task:
+        task_id: 0
+        task_name: "T1"
+        initial_score: 0.8344927536231884
+        final_score: 0.5949275362318841
+        forgetting: 0.23956521739130432
+
+    validation:
+      dod_validator: "experiments/validate_nearest_prototype_results.py"
+      checks_passed: 8
+      total_checks: 8
+      status: "PASSED"
+
+    artifacts:
+      config_path: "configs/frozen_bert_nearest_prototype_fewrel_5shot_seed2021.json"
+      task_order_path: "dataset-pipelines/continual-relation-extraction/task-orders/fewrel/order_seed_2021.json"
+      results_dir: "results/fewrel/5shot/Frozen_BERT_nearest_prototype/seed_2021"
+      performance_matrix_csv: "results/fewrel/5shot/Frozen_BERT_nearest_prototype/seed_2021/performance_matrix.csv"
+      performance_matrix_json: "results/fewrel/5shot/Frozen_BERT_nearest_prototype/seed_2021/performance_matrix.json"
+      metrics_log: "results/fewrel/5shot/Frozen_BERT_nearest_prototype/seed_2021/metrics.jsonl"
+      summary: "results/fewrel/5shot/Frozen_BERT_nearest_prototype/seed_2021/summary.json"
+      conclusion: "results/fewrel/5shot/Frozen_BERT_nearest_prototype/seed_2021/conclusion.md"
+      checkpoints_dir: "results/fewrel/5shot/Frozen_BERT_nearest_prototype/seed_2021/checkpoints"
+      plot_accuracy: "results/fewrel/5shot/Frozen_BERT_nearest_prototype/seed_2021/plots/accuracy_over_tasks.png"
+      plot_forgetting: "results/fewrel/5shot/Frozen_BERT_nearest_prototype/seed_2021/plots/forgetting_curve.png"
+      plot_accuracy_svg: "results/fewrel/5shot/Frozen_BERT_nearest_prototype/seed_2021/plots/accuracy_over_tasks.svg"
+      plot_forgetting_svg: "results/fewrel/5shot/Frozen_BERT_nearest_prototype/seed_2021/plots/forgetting_curve.svg"
+      dashboard_html: "results/fewrel/5shot/Frozen_BERT_nearest_prototype/seed_2021/dashboard.html"
+
+  - id: "E005"
+    title: "Baseline B5: WAVE-CRE (Adaptive Prompting)"
+    method: "wave_cre"
+    baseline_role: "closest_task_aware_comparator"
+    execution_mode: "google_colab_gpu"
+    note: "Closest task-aware prompt comparator using prompt pools, task predictor, and SWAG latent Gaussian replay. Official smoke run pending execution on Google Colab GPU."
+    status: "planned"
+    date: "2026-11-14"
+
+    benchmark:
+      dataset: "FewRel Track B (Authors' setting)"
+      num_tasks: 10
+      relations_per_task: 8
+      total_relations: 80
+      train_shot: 420
+      val_shot: 140
+      seed: 2021
+      backbone: "bert-base-uncased"
+      max_seq_length: 256
+      device: "cuda"
+
+    purity_boundary:
+      backbone_frozen: false
+      memory_budget: 0
+      replay_buffer: false
+      latent_replay: true
+      prototypes_enabled: false
+      tree_hierarchy_enabled: false
+      prompt_tuning_enabled: true
+      routing_network_enabled: true
+      knowledge_distillation_enabled: false
+      regularizers: ["swag", "pull_constraint"]
+
+    artifacts:
+      config_path: "configs/b5_wave_cre_fewrel_author_seed2021.yaml"
+      notebook_path: "notebooks/wave_cre_smoke_seed2021.ipynb"
+      audit_doc_path: "docs/reproductions/wave-b5-audit-2026-11-14.md"
+      runs_dir: "runs/wave_cre/fewrel_author_config/seed_2021"
+
+  - id: "E007"
+    title: "Proposed Method Foundation P0: Frozen BERT + Shared Soft Prompt (Lower Bound)"
+    method: "p0_shared_prompt"
+    baseline_role: "lower_bound_prompt"
+    execution_mode: "real_bert_mps"
+    note: "Proposed method lower-bound baseline: 100% frozen BERT with a single shared soft prompt across all tasks without routing (rehearsal-free M=0)."
+    status: "completed_real"
+    date: "2026-11-15"
+
+    benchmark:
+      dataset: "FewRel Track A"
+      num_tasks: 8
+      relations_per_task: 10
+      total_relations: 80
+      train_shot: 5
+      test_shot: 100
+      seed: 2021
+      backbone: "bert-base-uncased"
+      max_seq_length: 128
+      device: "mps"
+
+    purity_boundary:
+      backbone_frozen: true
+      memory_budget: 0
+      replay_buffer: false
+      latent_replay: false
+      prototypes_enabled: true
+      tree_hierarchy_enabled: false
+      prompt_tuning_enabled: true
+      routing_network_enabled: false
+      knowledge_distillation_enabled: false
+      regularizers: []
+
+    results:
+      final_average_accuracy: 0.098375
+      average_incremental_accuracy: 0.29444657738095237
+      average_forgetting: 0.8654285714285714
+      backward_transfer: -0.8654285714285714
+      prototype_accuracy_whole: 0.52825
+      til_accuracy_whole: 0.82725
+
+    artifacts:
+      config_path: "configs/p0_shared_prompt_fewrel_5shot_seed2021.yaml"
+      results_dir: "runs/p0_shared_prompt/fewrel_5shot/seed_2021"
+      metrics_file: "runs/p0_shared_prompt/fewrel_5shot/seed_2021/metrics.json"
+
+  - id: "E008"
+    title: "Proposed Method Foundation P1: Frozen BERT + Oracle-Task Soft Prompt Pool (Upper Bound)"
+    method: "p1_oracle_prompt"
+    baseline_role: "upper_bound_prompt"
+    execution_mode: "real_bert_mps"
+    note: "Proposed method upper-bound baseline: 100% frozen BERT with task-dedicated prompt pool evaluated via Oracle Task ID routing (rehearsal-free M=0)."
+    status: "completed_real"
+    date: "2026-11-15"
+
+    benchmark:
+      dataset: "FewRel Track A"
+      num_tasks: 8
+      relations_per_task: 10
+      total_relations: 80
+      train_shot: 5
+      test_shot: 100
+      seed: 2021
+      backbone: "bert-base-uncased"
+      max_seq_length: 128
+      device: "mps"
+
+    purity_boundary:
+      backbone_frozen: true
+      memory_budget: 0
+      replay_buffer: false
+      latent_replay: false
+      prototypes_enabled: true
+      tree_hierarchy_enabled: false
+      prompt_tuning_enabled: true
+      routing_network_enabled: true
+      knowledge_distillation_enabled: false
+      regularizers: []
+
+    results:
+      final_average_accuracy: 0.098375
+      average_incremental_accuracy: 0.29916086309523804
+      average_forgetting: 0.8571428571428571
+      backward_transfer: -0.8571428571428571
+      prototype_accuracy_whole: 0.701375
+      til_accuracy_whole: 0.82750
+
+    artifacts:
+      config_path: "configs/p1_oracle_prompt_fewrel_5shot_seed2021.yaml"
+      results_dir: "runs/p1_oracle_prompt/fewrel_5shot/seed_2021"
+      metrics_file: "runs/p1_oracle_prompt/fewrel_5shot/seed_2021/metrics.json"
+
+  - id: "E009"
+    title: "Proposed Method P2a: Frozen BERT + Task-Routed Soft Prompt Pool via Centroid Cosine Router"
+    method: "p2a_centroid_router"
+    baseline_role: "proposed_centroid_router"
+    execution_mode: "google_colab_gpu"
+    note: "Proposed method P2a: 100% frozen BERT with task-dedicated prompt pool routed at test time via training-free Cosine Centroid & Relation Sub-Centroid similarity (Zero Oracle Task ID, rehearsal-free M=0)."
+    status: "completed_real"
+    date: "2026-11-21"
+
+    benchmark:
+      dataset: "FewRel Track A"
+      num_tasks: 8
+      relations_per_task: 10
+      total_relations: 80
+      train_shot: 5
+      test_shot: 100
+      seed: 2021
+      backbone: "bert-base-uncased"
+      max_seq_length: 128
+      device: "cuda"
+
+    purity_boundary:
+      backbone_frozen: true
+      memory_budget: 0
+      replay_buffer: false
+      latent_replay: false
+      prototypes_enabled: true
+      tree_hierarchy_enabled: false
+      prompt_tuning_enabled: true
+      routing_network_enabled: true
+      knowledge_distillation_enabled: false
+      regularizers: []
+
+    results:
+      prototype_accuracy_whole: 0.59275
+      routed_prototype_accuracy_whole: 0.5935
+      router_accuracy_whole: 0.646875
+      router_average_incremental_accuracy: 0.7822543154761905
+      average_incremental_accuracy: 0.6971494047619048
+      average_forgetting: 0.11914285714285715
+      backward_transfer: -0.11914285714285715
+      oracle_gap_closed_pct: 37.69
+
+    artifacts:
+      config_path: "configs/p2a_centroid_router_fewrel_5shot_seed2021.yaml"
+      results_dir: "runs/p2a_centroid_router/fewrel_5shot/seed_2021"
+      metrics_file: "runs/p2a_centroid_router/fewrel_5shot/seed_2021/metrics.json"
+      confusion_matrix_file: "runs/p2a_centroid_router/fewrel_5shot/seed_2021/router_confusion_matrix.json"
+
+  - id: "E010"
+    title: "Proposed Method P2b: Frozen BERT + Task-Routed Soft Prompt Pool via Learned MLP Cosine Router"
+    method: "p2b_learned_router"
+    baseline_role: "proposed_learned_router"
+    execution_mode: "google_colab_gpu"
+    note: "Proposed method P2b: 100% frozen BERT with task-dedicated prompt pool routed at test time via a 2-layer MLP Cosine Router trained with stationary frozen-space Gaussian feature statistics (Zero Oracle Task ID, rehearsal-free M=0)."
+    status: "completed_real"
+    date: "2026-11-21"
+
+    benchmark:
+      dataset: "FewRel Track A"
+      num_tasks: 8
+      relations_per_task: 10
+      total_relations: 80
+      train_shot: 5
+      test_shot: 100
+      seed: 2021
+      backbone: "bert-base-uncased"
+      max_seq_length: 128
+      device: "cuda"
+
+    purity_boundary:
+      backbone_frozen: true
+      memory_budget: 0
+      replay_buffer: false
+      latent_replay: true
+      prototypes_enabled: true
+      tree_hierarchy_enabled: false
+      prompt_tuning_enabled: true
+      routing_network_enabled: true
+      knowledge_distillation_enabled: false
+      regularizers: []
+
+    results:
+      prototype_accuracy_whole: 0.560375
+      routed_prototype_accuracy_whole: 0.4625
+      router_accuracy_whole: 0.5085
+      router_average_incremental_accuracy: 0.6774639880952381
+      average_incremental_accuracy: 0.6744668154761905
+      average_forgetting: 0.14514285714285716
+      backward_transfer: -0.14514285714285716
+      oracle_gap_closed_pct: 18.56
+
+    artifacts:
+      config_path: "configs/p2b_learned_router_fewrel_5shot_seed2021.yaml"
+      results_dir: "runs/p2b_learned_router/fewrel_5shot/seed_2021"
+      metrics_file: "runs/p2b_learned_router/fewrel_5shot/seed_2021/metrics.json"
+      confusion_matrix_file: "runs/p2b_learned_router/fewrel_5shot/seed_2021/router_confusion_matrix.json"
+
+  - id: "E011"
+    title: "Proposed Method P3: Frozen BERT + Soft Top-K Composed Prompt Pool Router"
+    method: "p3_soft_router"
+    baseline_role: "proposed_soft_router"
+    execution_mode: "google_colab_gpu"
+    note: "Proposed method P3 (TAPTA Minimal): 100% frozen BERT with Soft Top-K Prompt Composition Router (K=2, tau=0.2) and Prompt Orthogonality Regularization (Zero Oracle Task ID, rehearsal-free M=0)."
+    status: "completed_real"
+    date: "2026-11-21"
+
+    benchmark:
+      dataset: "FewRel Track A"
+      num_tasks: 8
+      relations_per_task: 10
+      total_relations: 80
+      train_shot: 5
+      test_shot: 100
+      seed: 2021
+      backbone: "bert-base-uncased"
+      max_seq_length: 128
+      device: "cuda"
+
+    purity_boundary:
+      backbone_frozen: true
+      memory_budget: 0
+      replay_buffer: false
+      latent_replay: false
+      prototypes_enabled: true
+      tree_hierarchy_enabled: false
+      prompt_tuning_enabled: true
+      routing_network_enabled: true
+      soft_prompt_composition: true
+      knowledge_distillation_enabled: false
+      regularizers: ["prompt_orthogonality"]
+
+    results:
+      prototype_accuracy_whole: 0.555
+      topk_gated_prototype_accuracy_whole: 0.562625
+      top1_gated_prototype_accuracy_whole: 0.5925
+      router_top1_accuracy_whole: 0.646875
+      router_topk_coverage_whole: 0.814125
+      router_top1_average_incremental_accuracy: 0.782254
+      router_topk_average_incremental_accuracy: 0.905764
+      average_incremental_accuracy: 0.668375
+      average_forgetting: 0.151286
+      backward_transfer: -0.151286
+      oracle_gap_closed_pct: 19.86
+
+    artifacts:
+      config_path: "configs/p3_soft_router_fewrel_5shot_seed2021.yaml"
+      results_dir: "runs/p3_soft_router/fewrel_5shot/seed_2021"
+      metrics_file: "runs/p3_soft_router/fewrel_5shot/seed_2021/metrics.json"
+      confusion_matrix_file: "runs/p3_soft_router/fewrel_5shot/seed_2021/router_confusion_matrix.json"
+
+  - id: "E012"
+    title: "Proposed Method P4: Frozen BERT + TAPTA Hierarchical Prompt Tree & Decision Fusion"
+    method: "p4_hierarchical_tree"
+    baseline_role: "proposed_hierarchical_tree"
+    execution_mode: "google_colab_gpu"
+    note: "Proposed method P4 (TAPTA Full): 100% frozen BERT with 2-tier Hierarchical Prompt Tree (L_root=4, L_leaf=4), Sub-Centroid Task Router, and Decision-Level Soft Prototype Fusion (Zero Oracle Task ID, rehearsal-free M=0)."
+    status: "completed_real"
+    date: "2026-11-24"
+
+    benchmark:
+      dataset: "FewRel Track A"
+      num_tasks: 8
+      relations_per_task: 10
+      total_relations: 80
+      train_shot: 5
+      test_shot: 100
+      seed: 2021
+      backbone: "bert-base-uncased"
+      max_seq_length: 128
+      device: "cuda"
+
+    purity_boundary:
+      backbone_frozen: true
+      memory_budget: 0
+      replay_buffer: false
+      latent_replay: false
+      prototypes_enabled: true
+      tree_hierarchy_enabled: true
+      prompt_tuning_enabled: true
+      routing_network_enabled: true
+      decision_level_fusion: true
+      knowledge_distillation_enabled: false
+      regularizers: ["prompt_orthogonality", "root_prompt_freezing"]
+
+    results:
+      decision_fusion_accuracy_whole: 0.57575
+      decision_fusion_topk_gated_accuracy_whole: 0.57925
+      tree_top1_prototype_accuracy_whole: 0.58375
+      tree_top1_gated_prototype_accuracy_whole: 0.588
+      tree_topk_gated_prototype_accuracy_whole: 0.58825
+      router_top1_accuracy_whole: 0.646875
+      router_topk_coverage_whole: 0.814125
+      router_top1_average_incremental_accuracy: 0.782254
+      router_topk_average_incremental_accuracy: 0.905764
+      average_incremental_accuracy: 0.688559
+      average_forgetting: 0.118857
+      backward_transfer: -0.118857
+      oracle_gap_closed_pct: 34.51
+
+    artifacts:
+      config_path: "configs/p4_hierarchical_prompt_tree_fewrel_5shot_seed2021.yaml"
+      results_dir: "runs/p4_hierarchical_tree/fewrel_5shot/seed_2021"
+      metrics_file: "runs/p4_hierarchical_tree/fewrel_5shot/seed_2021/metrics.json"
+      confusion_matrix_file: "runs/p4_hierarchical_tree/fewrel_5shot/seed_2021/router_confusion_matrix.json"
+
+  - id: "E013"
+    title: "Proposed Method P4 on TACRED Track A: Frozen BERT + TAPTA Hierarchical Prompt Tree & Decision Fusion"
+    method: "p4_hierarchical_tree_tacred"
+    baseline_role: "proposed_hierarchical_tree_tacred"
+    execution_mode: "google_colab_gpu"
+    note: "Proposed method P4 (TAPTA) on second benchmark TACRED Track A: 100% frozen BERT with 2-tier Hierarchical Prompt Tree (L_root=4, L_leaf=4), Sub-Centroid Task Router, and Decision-Level Soft Prototype Fusion (Zero Oracle Task ID, rehearsal-free M=0)."
+    status: "completed_real"
+    date: "2026-11-25"
+
+    benchmark:
+      dataset: "TACRED Track A"
+      num_tasks: 8
+      relations_per_task: 5
+      total_relations: 41
+      train_shot: 5
+      test_shot: 100
+      seed: 2021
+      backbone: "bert-base-uncased"
+      max_seq_length: 128
+      device: "cuda"
+
+    purity_boundary:
+      backbone_frozen: true
+      memory_budget: 0
+      replay_buffer: false
+      latent_replay: false
+      prototypes_enabled: true
+      tree_hierarchy_enabled: true
+      prompt_tuning_enabled: true
+      routing_network_enabled: true
+      decision_level_fusion: true
+      knowledge_distillation_enabled: false
+      regularizers: ["prompt_orthogonality", "root_prompt_freezing"]
+
+    results:
+      decision_fusion_accuracy_whole: 0.424514
+      decision_fusion_topk_gated_accuracy_whole: 0.417481
+      tree_top1_prototype_accuracy_whole: 0.418452
+      tree_top1_gated_prototype_accuracy_whole: 0.414949
+      tree_topk_gated_prototype_accuracy_whole: 0.414973
+      router_top1_accuracy_whole: 0.498722
+      router_topk_coverage_whole: 0.695701
+      router_top1_average_incremental_accuracy: 0.711057
+      router_topk_average_incremental_accuracy: 0.858404
+      average_incremental_accuracy: 0.634596
+      average_forgetting: 0.145534
+      backward_transfer: -0.145534
+      total_duration_seconds: 167.32
+
+    artifacts:
+      config_path: "configs/p4_hierarchical_prompt_tree_tacred_5shot_seed2021.yaml"
+      results_dir: "runs/p4_hierarchical_tree/tacred_5shot/seed_2021"
+      metrics_file: "runs/p4_hierarchical_tree/tacred_5shot/seed_2021/metrics.json"
+      summary_file: "runs/p4_hierarchical_tree/tacred_5shot/seed_2021/summary.json"
+      matrix_csv: "runs/p4_hierarchical_tree/tacred_5shot/seed_2021/performance_matrix.csv"
+      confusion_matrix_file: "runs/p4_hierarchical_tree/tacred_5shot/seed_2021/router_confusion_matrix.json"
+
+  - id: "E018"
+    title: "Multi-Seed Verification (5 Seeds: 2021-2025) of Proposed TAPTA on FewRel & TACRED Track A"
+    method: "tapta_hierarchical_tree_multiseed"
+    baseline_role: "proposed_tapta_multiseed"
+    execution_mode: "google_colab_gpu"
+    note: "Final multi-seed verification of proposed TAPTA method (Hierarchical Prompt Tree with Hard/Confidence Routing) across 5 independent seeds (2021, 2022, 2023, 2024, 2025) on FewRel (80 relations) and TACRED (41 relations) under strict 5-shot, rehearsal-free M=0, 100% frozen BERT-base 109.5M, Task-Agnostic CIL."
+    status: "completed_real"
+    date: "2026-11-26"
+
+    benchmarks:
+      fewrel_track_a:
+        dataset: "FewRel Track A"
+        num_tasks: 8
+        relations_per_task: 10
+        total_relations: 80
+        train_shot: 5
+        test_shot: 100
+        seeds: [2021, 2022, 2023, 2024, 2025]
+        num_seeds: 5
+        results:
+          final_acc_mean: 57.74
+          final_acc_std: 0.36
+          final_hard_top1_mean: 58.46
+          final_hard_top1_std: 0.45
+          final_soft_fusion_mean: 57.74
+          final_soft_fusion_std: 0.36
+          average_incremental_accuracy_mean: 67.22
+          average_incremental_accuracy_std: 0.99
+          average_forgetting_mean: 12.53
+          average_forgetting_std: 1.31
+          router_top1_accuracy_mean: 64.69
+          router_top2_coverage_mean: 81.41
+      tacred_track_a:
+        dataset: "TACRED Track A"
+        num_tasks: 8
+        relations_per_task: 5
+        total_relations: 41
+        train_shot: 5
+        test_shot: 100
+        seeds: [2021, 2022, 2023, 2024, 2025]
+        num_seeds: 5
+        results:
+          final_acc_mean: 42.83
+          final_acc_std: 0.30
+          final_hard_top1_mean: 42.91
+          final_hard_top1_std: 0.51
+          final_soft_fusion_mean: 42.83
+          final_soft_fusion_std: 0.30
+          average_incremental_accuracy_mean: 58.15
+          average_incremental_accuracy_std: 5.56
+          average_forgetting_mean: 16.11
+          average_forgetting_std: 2.66
+          router_top1_accuracy_mean: 49.87
+          router_top2_coverage_mean: 69.57
+
+    artifacts:
+      multiseed_summary_json: "runs/multiseed_results/multiseed_summary.json"
+      notebook_path: "notebooks/tapta_multiseed_final_colab.ipynb"
+      zip_bundle: "tapta_multiseed_final_results.zip"
+
+  - id: M9.0-DT-C4.4-diagnostics
+    title: M9.0 — Chẩn đoán candidate reranking DT-C4.4 (fold phát triển 4)
+    method: dynatree_cre
+    variant: DT-C4.4
+    execution_mode: google_colab_gpu
+    status: completed_real
+    date: '2026-11-29'
+    git_commit: 10177f49fe2d81f361521991b804a7d57f3ed9a8
+    run_id: 20261129T054455Z
+    evaluation_role: development_support_holdout
+    benchmark:
+      dataset: FewRel Track A
+      num_tasks: 8
+      relations_per_task: 10
+      original_support_shot: 5
+      fit_shot: 4
+      holdout_shot: 1
+      support_holdout_index: 4
+      seed: 2021
+      dataset_fingerprint: 9d4ade6ae00ad2ee170d1ac59b06f426856e018242e320e45e80066de1714ce6
+      task_order_fingerprint: ab4bc736aa47a016d16e488ffac55c2724b952eff38cd51a2b2b5ecd78abbc87
+    config_fingerprint: db0d9b77d742b65a2d192308d325cbd896224835d10a052bf5df9a118e8cdebf
+    hyperparameters:
+      backbone: bert-base-uncased
+      backbone_revision: 86b5e0934494bd15c9632b12f734a8a67f723594
+      prompt_length: 8
+      candidate_k: 5
+      rerank_fusion_lambda: 0.5
+      epochs_per_task: 15
+      memory_budget: 0
+    hardware:
+      gpu: Tesla T4
+      cuda: '13.0'
+      python: 3.13.16
+      torch: 2.14.1+cu130
+    results:
+      final_ncm_whole_accuracy: 0.5875
+      average_incremental_accuracy: 0.639360119047619
+      average_forgetting: 0.12857142857142856
+      candidate_recall_at_5: 0.8625
+      conditional_rerank_ncm_accuracy: 0.6811594202898551
+      gold_absent: 11
+      rerank_failed: 22
+    validation:
+      artifact_checksum_count: 8
+      checkpoint_checksum_count: 8
+      verified_score_rows: 360
+      stages_matching_saved_aggregates: 8
+    research_decision: NEEDS_MORE_EVIDENCE
+    artifacts:
+      results_dir: runs/m9_0_colab_results/support_fold_4/seed_2021
+      config_path: runs/m9_0_colab_results/support_fold_4/seed_2021/resolved_config.yaml
+      metrics_file: runs/m9_0_colab_results/support_fold_4/seed_2021/metrics.json
+      diagnostics_manifest: runs/m9_0_colab_results/support_fold_4/seed_2021/diagnostics/manifest.json
+      zip_bundle: m9_0_colab_results.zip
+
+  - id: M9.1-DT-C4.4-fusion-calibration
+    title: M9.1 — Hiệu chỉnh fusion DT-C4.4 trên cache support holdout
+    method: dynatree_cre_cached_fusion
+    execution_mode: local_cpu_cached_scores
+    status: completed_real
+    date: '2026-11-29'
+    evaluation_role: development_support_holdout
+    source_git_commit: 10177f49fe2d81f361521991b804a7d57f3ed9a8
+    source_run_id: 20261129T054455Z
+    runner_sha256: a65676399de4998bd4f210659c25d955b307bc908cd3eb7c2c6ec31c3e04d8de
+    config_fingerprint: 2ae2d65721e099fbf3372ddf63bffcfa849e5e34621c990cfa91373425d96868
+    dataset_fingerprint: 9d4ade6ae00ad2ee170d1ac59b06f426856e018242e320e45e80066de1714ce6
+    task_order_fingerprint: ab4bc736aa47a016d16e488ffac55c2724b952eff38cd51a2b2b5ecd78abbc87
+    hardware:
+      device: cpu
+      python: 3.11.9
+      platform: macOS-15.5-arm64-arm-64bit
+    results:
+      variant_count: 18
+      reference_t8_correct: 47
+      hybrid_t8_correct: 46
+      highest_t8_variant: N-MINMAX
+      highest_t8_correct: 48
+      development_shortlist: []
+      gpu_seconds: 0
+    validation:
+      num_rows: 360
+      max_abs_score_difference: 2.4518041638943444e-05
+      matched_predictions: 360
+    research_decision: NEEDS_MORE_EVIDENCE
+    colab_reproduction:
+      status: completed_real
+      execution_mode: google_colab_cpu_cached_scores
+      run_id: 20261129T064025122833Z
+      runner_git_commit: 1e7b4f0ebd32ae648f01f0ae3ce0bdef7a181448
+      hardware:
+        device: cpu
+        python: 3.13.16
+        platform: Linux-6.6.159+-x86_64-with-glibc2.39
+      offline_evaluation_sec: 2.063206971999989
+      variant_metrics_match_local: 18
+      stage_rows_match_local: 144
+      matrix_rows_match_local: 648
+      predictions_match_local: 6480
+      verified_artifact_checksums: 6
+      artifacts:
+        results_dir: runs/m9_1_colab_results/support_fold_4/seed_2021/20261129T064025122833Z
+        manifest: runs/m9_1_colab_results/support_fold_4/seed_2021/20261129T064025122833Z/manifest.json
+        zip_bundle: m9_1_colab_results.zip
+        zip_sha256: 5592f6030c1475ae2d13ad6c37288da28001ecae72b5be4fec90276a1e2d6113
+    artifacts:
+      results_dir: runs/m9_1_local_results/support_fold_4/seed_2021
+      report: runs/m9_1_local_results/support_fold_4/seed_2021/report.md
+      manifest: runs/m9_1_local_results/support_fold_4/seed_2021/manifest.json
+      notebook_path: notebooks/m9_1_colab_fusion_calibration_seed2021.ipynb
+      config_path: configs/dynatree_cre/m9_1_fusion_calibration_support_fold4_seed2021.json
+
+  - id: M9.2-W-cluster-weight-screening
+    title: M9.2 — Sàng lọc hệ số cluster_prompt_weight và W-V0 diagnostic
+    method: dynatree_cre
+    execution_mode: google_colab_gpu
+    status: completed_real
+    date: '2026-11-29'
+    evaluation_role: development_support_holdout
+    git_commit: 098124a172468f307a7b909544d50cf5ba72785f
+    dataset_fingerprint: 9d4ade6ae00ad2ee170d1ac59b06f426856e018242e320e45e80066de1714ce6
+    task_order_fingerprint: ab4bc736aa47a016d16e488ffac55c2724b952eff38cd51a2b2b5ecd78abbc87
+    hardware:
+      gpu: Tesla T4
+    results:
+      reference_dt_c4_4_t8_whole: 0.5875
+      reference_dt_c4_4_forgetting: 0.12857142857142856
+      variants:
+        W-B0:
+          run_id: 20261129T101658Z
+          final_ncm_whole_accuracy: 0.55
+          average_incremental_accuracy: 0.6364955357142858
+          average_forgetting: 0.1714285714285714
+          conditional_rerank_ncm_accuracy: 0.6376811594202898
+          within_cluster_errors: 26
+        W-025:
+          run_id: 20261129T102041Z
+          final_ncm_whole_accuracy: 0.5625
+          average_incremental_accuracy: 0.6691220238095238
+          average_forgetting: 0.1857142857142857
+          conditional_rerank_ncm_accuracy: 0.6521739130434783
+          within_cluster_errors: 25
+        W-050:
+          run_id: 20261129T102437Z
+          final_ncm_whole_accuracy: 0.575
+          average_incremental_accuracy: 0.6428422619047618
+          average_forgetting: 0.12857142857142856
+          conditional_rerank_ncm_accuracy: 0.6666666666666666
+          within_cluster_errors: 24
+        W-150:
+          run_id: 20261129T102830Z
+          final_ncm_whole_accuracy: 0.5375
+          average_incremental_accuracy: 0.6237053571428571
+          average_forgetting: 0.1571428571428571
+          conditional_rerank_ncm_accuracy: 0.6231884057971014
+          within_cluster_errors: 28
+    research_decision: REJECT
+    artifacts:
+      results_dir: runs/m9_2_colab_results/support_fold_4/seed_2021
+      summary_json: runs/m9_2_colab_results/support_fold_4/seed_2021/comparison_summary.json
+      w_v0_json: runs/m9_2_colab_results/support_fold_4/seed_2021/w_v0_inference_only.json
+      zip_bundle: m9_2_colab_results.zip
+      zip_sha256: b2f05e78621c70fe7ee644ae491db92c41fcde62c699bebf738f396f0e8752af
+      notebook_path: notebooks/m9_2_colab_cluster_weight_seed2021.ipynb
+      report: docs/research/m9/M9_2_CLUSTER_WEIGHT.md
+
+  - id: M9.4-HN-candidate-margin-screening
+    title: M9.4 — Sàng lọc tuần tự Candidate Margin Loss trên cosine chưa scale
+    method: dynatree_cre
+    execution_mode: google_colab_gpu
+    status: completed_real
+    date: '2026-11-29'
+    evaluation_role: development_support_holdout
+    git_commit: bd90549
+    dataset_fingerprint: 9d4ade6ae00ad2ee170d1ac59b06f426856e018242e320e45e80066de1714ce6
+    task_order_fingerprint: ab4bc736aa47a016d16e488ffac55c2724b952eff38cd51a2b2b5ecd78abbc87
+    hardware:
+      gpu: Tesla T4
+    results:
+      reference_dt_c4_4_t8_whole: 0.5875
+      reference_dt_c4_4_forgetting: 0.12857142857142856
+      variants:
+        HN-H1-M05:
+          run_id: 20261129T110225Z
+          final_ncm_whole_accuracy: 0.5875
+          average_incremental_accuracy: 0.639360119047619
+          average_forgetting: 0.12857142857142856
+          conditional_rerank_ncm_accuracy: 0.6811594202898551
+          within_cluster_errors: 22
+        HN-H1-M10:
+          run_id: 20261129T110557Z
+          final_ncm_whole_accuracy: 0.575
+          average_incremental_accuracy: 0.6421279761904762
+          average_forgetting: 0.12857142857142856
+          conditional_rerank_ncm_accuracy: 0.6666666666666666
+          within_cluster_errors: 24
+        HN-H1-M20:
+          run_id: 20261129T110945Z
+          final_ncm_whole_accuracy: 0.575
+          average_incremental_accuracy: 0.6486011904761904
+          average_forgetting: 0.14285714285714285
+          conditional_rerank_ncm_accuracy: 0.6666666666666666
+          within_cluster_errors: 24
+        HN-H1-W025:
+          run_id: 20261129T111337Z
+          final_ncm_whole_accuracy: 0.5875
+          average_incremental_accuracy: 0.639360119047619
+          average_forgetting: 0.12857142857142856
+          conditional_rerank_ncm_accuracy: 0.6811594202898551
+          within_cluster_errors: 22
+        HN-H1-W100:
+          run_id: 20261129T111725Z
+          final_ncm_whole_accuracy: 0.5875
+          average_incremental_accuracy: 0.639360119047619
+          average_forgetting: 0.12857142857142856
+          conditional_rerank_ncm_accuracy: 0.6811594202898551
+          within_cluster_errors: 22
+        HN-SC:
+          run_id: 20261129T112113Z
+          final_ncm_whole_accuracy: 0.5875
+          average_incremental_accuracy: 0.639360119047619
+          average_forgetting: 0.12857142857142856
+          conditional_rerank_ncm_accuracy: 0.6811594202898551
+          within_cluster_errors: 22
+    research_decision: REJECT
+    artifacts:
+      results_dir: runs/m9_4_colab_results/support_fold_4/seed_2021
+      summary_json: runs/m9_4_colab_results/support_fold_4/seed_2021/comparison_summary.json
+      zip_bundle: m9_4_colab_results.zip
+      zip_sha256: 54d97f1d0dc3317e40e463a0a2e6ab4906eee483294db7df0f3c9529ff213113
+      notebook_path: notebooks/m9_4_colab_candidate_margin_seed2021.ipynb
+      report: docs/research/m9/M9_4_CANDIDATE_MARGIN.md
+
+  - id: M9.5-R-residual-regularization-screening
+    title: M9.5 — Sàng lọc Residual Regularization (Leaf L2, Cosine Decorrelation, Leaf Dropout)
+    method: dynatree_cre
+    execution_mode: google_colab_gpu
+    status: completed_real
+    date: '2026-11-29'
+    evaluation_role: development_support_holdout
+    git_commit: '4166035'
+    dataset_fingerprint: 9d4ade6ae00ad2ee170d1ac59b06f426856e018242e320e45e80066de1714ce6
+    task_order_fingerprint: ab4bc736aa47a016d16e488ffac55c2724b952eff38cd51a2b2b5ecd78abbc87
+    hardware:
+      gpu: Tesla T4
+    results:
+      reference_dt_c4_4_t8_whole: 0.5875
+      reference_dt_c4_4_forgetting: 0.12857142857142856
+      variants:
+        R-L2-1e2:
+          run_id: 20261129T144718Z
+          final_ncm_whole_accuracy: 0.6
+          average_incremental_accuracy: 0.6451934523809523
+          average_forgetting: 0.1
+          conditional_rerank_ncm_accuracy: 0.6956521739130435
+          within_cluster_errors: 22
+        R-DEC-P1:
+          run_id: 20261129T145059Z
+          final_ncm_whole_accuracy: 0.5875
+          average_incremental_accuracy: 0.6435714285714286
+          average_forgetting: 0.11428571428571428
+          conditional_rerank_ncm_accuracy: 0.6811594202898551
+          within_cluster_errors: 24
+        R-DROP-05:
+          run_id: 20261129T145441Z
+          final_ncm_whole_accuracy: 0.55
+          average_incremental_accuracy: 0.6276934523809524
+          average_forgetting: 0.1571428571428571
+          conditional_rerank_ncm_accuracy: 0.6376811594202898
+          within_cluster_errors: 26
+        R-DROP-10:
+          run_id: 20261129T145821Z
+          final_ncm_whole_accuracy: 0.575
+          average_incremental_accuracy: 0.6409672619047619
+          average_forgetting: 0.14285714285714285
+          conditional_rerank_ncm_accuracy: 0.6666666666666666
+          within_cluster_errors: 24
+    research_decision: NEEDS_MORE_EVIDENCE
+    artifacts:
+      results_dir: runs/m9_5_colab_results/support_fold_4/seed_2021
+      summary_json: runs/m9_5_colab_results/support_fold_4/seed_2021/comparison_summary.json
+      zip_bundle: m9_5_colab_results.zip
+      zip_sha256: 3aebdb78587a49ad8a06f71600eed8acdb28327b18063a9c975e334599b0746b
+      notebook_path: notebooks/m9_5_colab_residual_reg_seed2021.ipynb
+      report: docs/research/m9/M9_5_RESIDUAL_REG.md
+
+  - id: M9.6-P-prototype-quality-screening
+    title: M9.6 — Sàng lọc Prototype Quality (P-AFTER, P-WEIGHT, P-SEM, P-HIER)
+    method: dynatree_cre
+    execution_mode: google_colab_gpu
+    status: completed_real
+    date: '2026-11-29'
+    evaluation_role: development_support_holdout
+    git_commit: cbdaae4
+    dataset_fingerprint: 9d4ade6ae00ad2ee170d1ac59b06f426856e018242e320e45e80066de1714ce6
+    task_order_fingerprint: ab4bc736aa47a016d16e488ffac55c2724b952eff38cd51a2b2b5ecd78abbc87
+    hardware:
+      gpu: Tesla T4
+    results:
+      reference_dt_c4_4_t8_whole: 0.5875
+      reference_dt_c4_4_recall_at_5: 0.8625
+      variants:
+        P-AFTER:
+          run_id: 20261129T160911Z
+          final_ncm_whole_accuracy: 0.5875
+          average_incremental_accuracy: 0.639360119047619
+          average_forgetting: 0.12857142857142856
+          recall_at_5: 0.8625
+          conditional_rerank_ncm_accuracy: 0.6811594202898551
+        P-WEIGHT:
+          run_id: 20261129T161248Z
+          final_ncm_whole_accuracy: 0.5625
+          average_incremental_accuracy: 0.6752232142857144
+          average_forgetting: 0.2
+          recall_at_5: 0.8375
+          conditional_rerank_ncm_accuracy: 0.6716417910447762
+        P-SEM:
+          run_id: 20261129T161632Z
+          final_ncm_whole_accuracy: 0.575
+          average_incremental_accuracy: 0.6541666666666667
+          average_forgetting: 0.1571428571428571
+          recall_at_5: 0.9125
+          conditional_rerank_ncm_accuracy: 0.6301369863013698
+        P-HIER:
+          run_id: 20261129T162016Z
+          final_ncm_whole_accuracy: 0.575
+          average_incremental_accuracy: 0.6357142857142857
+          average_forgetting: 0.12857142857142856
+          recall_at_5: 0.8625
+          conditional_rerank_ncm_accuracy: 0.6666666666666666
+    research_decision: REJECT
+    artifacts:
+      results_dir: runs/m9_6_colab_results/support_fold_4/seed_2021
+      summary_json: runs/m9_6_colab_results/support_fold_4/seed_2021/comparison_summary.json
+      zip_bundle: m9_6_colab_results.zip
+      zip_sha256: c363e45515a2f0adf19a142065123e8a30247aadeeddaee87572a3e5939caeae
+      notebook_path: notebooks/m9_6_colab_prototype_quality_seed2021.ipynb
+      report: docs/research/m9/M9_6_PROTOTYPE_QUALITY.md
+
+  - id: M9.3-I-semantic-init-screening
+    title: M9.3 — Sàng lọc Semantic Leaf Prompt Init & Norm-Matched Control (I-ZERO, I-SEM-01, I-SEM-05, I-RND-05)
+    method: dynatree_cre
+    execution_mode: google_colab_gpu
+    status: completed_real
+    date: '2026-11-30'
+    evaluation_role: development_support_holdout
+    git_commit: 0b2ad1e7d32fb55d46125d19d040d5a2b9945f87
+    dataset_fingerprint: 9d4ade6ae00ad2ee170d1ac59b06f426856e018242e320e45e80066de1714ce6
+    task_order_fingerprint: ab4bc736aa47a016d16e488ffac55c2724b952eff38cd51a2b2b5ecd78abbc87
+    hardware:
+      gpu: Tesla T4
+    results:
+      reference_dt_c4_4_t8_whole: 0.5875
+      variants:
+        I-ZERO:
+          run_id: 20261129T164815Z
+          final_ncm_whole_accuracy: 0.5625
+          average_incremental_accuracy: 0.6484375
+          average_forgetting: 0.18571428571428572
+          conditional_rerank_ncm_accuracy: 0.6521739130434783
+          prompted_accuracy: 0.475
+        I-SEM-01:
+          run_id: 20261129T165140Z
+          final_ncm_whole_accuracy: 0.525
+          average_incremental_accuracy: 0.6205654761904762
+          average_forgetting: 0.19999999999999998
+          conditional_rerank_ncm_accuracy: 0.6086956521739131
+          prompted_accuracy: 0.475
+        I-SEM-05:
+          run_id: 20261129T165512Z
+          final_ncm_whole_accuracy: 0.525
+          average_incremental_accuracy: 0.6413095238095238
+          average_forgetting: 0.21428571428571427
+          conditional_rerank_ncm_accuracy: 0.6086956521739131
+          prompted_accuracy: 0.5125
+        I-RND-05:
+          run_id: 20261129T165845Z
+          final_ncm_whole_accuracy: 0.5875
+          average_incremental_accuracy: 0.6454315476190476
+          average_forgetting: 0.14285714285714285
+          conditional_rerank_ncm_accuracy: 0.6811594202898551
+          prompted_accuracy: 0.4875
+    research_decision: REJECT
+    artifacts:
+      results_dir: runs/m9_3_colab_results
+      summary_json: runs/m9_3_colab_results/comparison_summary.json
+      zip_bundle: m9_3_colab_results.zip
+      zip_sha256: b2770a497b9c5cd15c2243aa6314fe693be1c3fde9e9e6a9097a6d84b7a04dc3
+      notebook_path: notebooks/m9_3_colab_semantic_init_seed2021.ipynb
+      report: docs/research/m9/M9_3_SEMANTIC_INIT.md
+
+  - id: M9.7-SC-multiparent-prompts-screening
+    title: M9.7 — Sàng lọc Multi-Parent Soft Cluster Mixture (SC-K2-UNI, SC-K2-SEM, SC-K3-SEM, SC-K2-RECOMP)
+    method: dynatree_cre
+    execution_mode: google_colab_gpu
+    status: completed_real
+    date: '2026-11-30'
+    evaluation_role: development_support_holdout
+    git_commit: bab67f72421dd6ef2d515ada1fa5ff4d594fbd86
+    dataset_fingerprint: 9d4ade6ae00ad2ee170d1ac59b06f426856e018242e320e45e80066de1714ce6
+    task_order_fingerprint: ab4bc736aa47a016d16e488ffac55c2724b952eff38cd51a2b2b5ecd78abbc87
+    hardware:
+      gpu: Tesla T4
+    results:
+      reference_dt_c4_4_t8_whole: 0.5875
+      variants:
+        SC-K2-UNI:
+          run_id: 20261130T152811Z
+          final_ncm_whole_accuracy: 0.5875
+          average_incremental_accuracy: 0.6513839285714286
+          average_forgetting: 0.12857142857142856
+          conditional_rerank_ncm_accuracy: 0.6811594202898551
+          prompted_accuracy: 0.5
+        SC-K2-SEM:
+          run_id: 20261130T153132Z
+          final_ncm_whole_accuracy: 0.6
+          average_incremental_accuracy: 0.669672619047619
+          average_forgetting: 0.14285714285714285
+          conditional_rerank_ncm_accuracy: 0.6956521739130435
+          prompted_accuracy: 0.4875
+          sweep_k10_whole_accuracy: 0.625
+        SC-K3-SEM:
+          run_id: 20261130T153519Z
+          final_ncm_whole_accuracy: 0.6
+          average_incremental_accuracy: 0.6537202380952381
+          average_forgetting: 0.11428571428571428
+          conditional_rerank_ncm_accuracy: 0.6956521739130435
+          prompted_accuracy: 0.475
+        SC-K2-RECOMP:
+          run_id: 20261130T153903Z
+          final_ncm_whole_accuracy: 0.6
+          average_incremental_accuracy: 0.6736011904761905
+          average_forgetting: 0.14285714285714285
+          conditional_rerank_ncm_accuracy: 0.6956521739130435
+          prompted_accuracy: 0.4875
+    research_decision: ACCEPT_FOR_CONFIRMATION
+    artifacts:
+      results_dir: runs/m9_7_colab_results
+      summary_json: runs/m9_7_colab_results/comparison_summary.json
+      zip_bundle: m9_7_colab_results.zip
+      zip_sha256: 652f21e590820084a24d5f3e641d02244a7e280d08bce3deae0cc532a2491c5f
+      notebook_path: notebooks/m9_7_colab_multiparent_prompts_seed2021.ipynb
+      report: docs/research/m9/M9_7_MULTIPARENT_PROMPTS.md
+
+  - id: M9.8-C-combination-screening
+    title: M9.8 — Tổ hợp thành phần, Leave-One-Out & Enhanced Flat Controls (8 runs)
+    method: dynatree_cre
+    execution_mode: google_colab_gpu
+    status: completed_real
+    date: '2026-12-01'
+    evaluation_role: development_support_holdout
+    git_commit: d4f7bee9fa8e46f4a036535d519545b8ffb947aa
+    dataset_fingerprint: 9d4ade6ae00ad2ee170d1ac59b06f426856e018242e320e45e80066de1714ce6
+    task_order_fingerprint: ab4bc736aa47a016d16e488ffac55c2724b952eff38cd51a2b2b5ecd78abbc87
+    hardware:
+      gpu: Tesla T4
+    results:
+      reference_dt_c4_4_t8_whole: 0.5875
+      variants:
+        C-CORE:
+          run_id: 20261130T162337Z
+          final_ncm_whole_accuracy: 0.5875
+          zscore_t8_offline: 0.6
+          average_incremental_accuracy: 0.6555803571428571
+          average_forgetting: 0.11428571428571428
+          conditional_rerank_ncm_accuracy: 0.6811594202898551
+        C-CORE-NO-SC:
+          run_id: 20261130T162704Z
+          final_ncm_whole_accuracy: 0.6
+          average_incremental_accuracy: 0.6427083333333333
+          average_forgetting: 0.1
+          conditional_rerank_ncm_accuracy: 0.6956521739130435
+        C-CORE-NO-L2:
+          run_id: 20261130T163047Z
+          final_ncm_whole_accuracy: 0.6
+          average_incremental_accuracy: 0.6572172619047619
+          average_forgetting: 0.1
+          conditional_rerank_ncm_accuracy: 0.6956521739130435
+        C-FLAT-CORE-NAT:
+          run_id: 20261130T163438Z
+          final_ncm_whole_accuracy: 0.575
+          average_incremental_accuracy: 0.6444940476190476
+          average_forgetting: 0.17142857142857143
+          conditional_rerank_ncm_accuracy: 0.6764705882352942
+        C-FLAT-CORE-RM:
+          run_id: 20261130T163824Z
+          final_ncm_whole_accuracy: 0.575
+          average_incremental_accuracy: 0.6409970238095238
+          average_forgetting: 0.18571428571428572
+          conditional_rerank_ncm_accuracy: 0.6666666666666666
+        C-FULL:
+          run_id: 20261130T164210Z
+          final_ncm_whole_accuracy: 0.575
+          average_incremental_accuracy: 0.6667857142857143
+          average_forgetting: 0.17142857142857143
+          recall_at_5: 0.9125
+          conditional_rerank_ncm_accuracy: 0.6301369863013698
+        C-FULL-NO-SC:
+          run_id: 20261130T164557Z
+          final_ncm_whole_accuracy: 0.575
+          average_incremental_accuracy: 0.650297619047619
+          average_forgetting: 0.17142857142857143
+          recall_at_5: 0.9125
+          conditional_rerank_ncm_accuracy: 0.6301369863013698
+        C-FLAT-FULL-RM:
+          run_id: 20261130T164944Z
+          final_ncm_whole_accuracy: 0.575
+          average_incremental_accuracy: 0.6605208333333333
+          average_forgetting: 0.2
+          recall_at_5: 0.9125
+          conditional_rerank_ncm_accuracy: 0.6301369863013698
+    research_decision: ACCEPT_FOR_CONFIRMATION
+    artifacts:
+      results_dir: runs/m9_8_colab_results
+      summary_json: runs/m9_8_colab_results/comparison_summary.json
+      zip_bundle: m9_8_colab_results.zip
+      zip_sha256: 7f554c79f837988a331837733f001e468f71dc06d51a837732b72f02823e4386
+      notebook_path: notebooks/m9_8_colab_combination_seed2021.ipynb
+      report: docs/research/m9/M9_8_COMBINATION.md
+
+
+
+
+
+
